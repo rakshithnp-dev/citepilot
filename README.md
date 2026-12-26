@@ -12,4 +12,4 @@ https://rakshithnp-dev.github.io/citepilot/
 - **JSON-LD Schema Generator** — `FAQPage`, `Organization`, and `SoftwareApplication` structured data
 
 ## Interactive Preview
-Browse the 28-file directory structure and public previews of **CitePilot AEO / GEO Operating System v2.0** at `product-demo.html`.
+Browse the interactive live demo of **CitePilot Studio v3.0** (Overview charts, Audit Lab, Before/After Studio, 13-bot matrix, 25-prompt tracker, and white editorial PDF client report) at `product-demo.html`.

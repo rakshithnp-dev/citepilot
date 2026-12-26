@@ -3,513 +3,499 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AEO/GEO Agent Kit — Live Pipeline Demo &amp; Package Explorer</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=4" />
-  <style>
-    .demo-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .pipeline-steps {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 18px;
-    }
-    .pipe-step {
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: rgba(255,255,255,0.02);
-      transition: all 0.2s ease;
-    }
-    .pipe-step.running { border-color: rgba(251,191,36,0.45); background: rgba(245,158,11,0.08); }
-    .pipe-step.done { border-color: var(--good-border); background: var(--good-bg); }
-    .pipe-num { font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
-    .pipe-step.done .pipe-num { color: var(--good); }
-    .pipe-name { font-size: 0.8rem; font-weight: 600; color: var(--ink); margin-top: 2px; }
-
-    .result-cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
-    .res-block {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      background: rgba(255,255,255,0.02);
-      min-width: 0;
-      overflow: hidden;
-    }
-    .res-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
-    .res-text { font-size: 0.87rem; color: var(--ink-2); line-height: 1.55; overflow-wrap: anywhere; }
-    #det-json, #demo-jsonld { white-space: pre-wrap; word-break: break-word; overflow-x: auto; max-width: 100%; }
-    .intro-sub code { white-space: nowrap; }
-    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .stat-chip {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      padding: 4px 9px;
-      border-radius: 6px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      color: var(--ink-2);
-    }
-    .stat-chip strong { color: #fff; }
-    .stat-chip.good { border-color: var(--good-border); color: var(--good); background: var(--good-bg); }
-    .stat-chip.bad { border-color: var(--bad-border); color: var(--bad); background: var(--bad-bg); }
-
-    .explorer-grid {
-      display: grid;
-      grid-template-columns: 300px minmax(0, 1fr);
-      min-height: 580px;
-    }
-    .file-tree {
-      border-right: 1px solid var(--border);
-      padding: 14px 10px;
-      background: rgba(255,255,255,0.015);
-      overflow-y: auto;
-      max-height: 680px;
-    }
-    .tree-group { margin-bottom: 14px; }
-    .tree-group-title {
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--ink-3);
-      padding: 0 8px 6px;
-    }
-    .tree-item {
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 9px;
-      border: none;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--ink-2);
-      font-family: var(--font-mono);
-      font-size: 0.77rem;
-      text-align: left;
-      cursor: pointer;
-    }
-    .tree-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
-    .tree-item.active { background: rgba(255,255,255,0.1); color: #fff; font-weight: 600; }
-    .tree-size { color: var(--ink-3); font-size: 0.7rem; flex-shrink: 0; }
-    .file-viewer { padding: 18px; background: #07080b; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-    .viewer-pre {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: 0.8rem;
-      line-height: 1.6;
-      color: #e4e6eb;
-      white-space: pre-wrap;
-      word-break: break-word;
-      overflow-y: auto;
-      max-height: 580px;
-    }
-    .demo-banner {
-      padding: 10px 14px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.1);
-      background: rgba(255,255,255,0.03);
-      font-size: 0.82rem;
-      color: var(--ink-2);
-      margin-bottom: 14px;
-    }
-    @media (max-width: 960px) {
-      .pipeline-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .explorer-grid { grid-template-columns: 1fr; }
-      .file-tree { border-right: none; border-bottom: 1px solid var(--border); max-height: 280px; }
-    }
-  </style>
+  <title>CitePilot Studio v3.0 — AEO &amp; GEO Operating System</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d12'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2310b981' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="studio.css?v=3" />
+  <script>window.CITEPILOT_DEMO_MODE = true;</script>
 </head>
 <body>
-  <div class="ambient-glow" aria-hidden="true"></div>
 
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="topbar-left">
-        <a href="index.html" class="wordmark">
-          <svg class="wordmark-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="8"></circle>
-            <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
-          </svg>
-          <span>AEO/GEO Kit</span>
-        </a>
-        <nav class="tool-tabs" role="tablist">
-          <button type="button" class="tab-btn active" role="tab" aria-selected="true" id="dtab-demo" data-dtab="demo">Live Pipeline Demo</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" id="dtab-files" data-dtab="files">Inside the ZIP (28 Files)</button>
-        </nav>
-      </div>
-      <div class="topbar-right">
-        <a href="index.html" class="topbar-link">&larr; Free CitePilot Tool</a>
-        <span class="stat-chip" id="zip-meta-chip">v2.0 &middot; 57.0 KB</span>
-      </div>
+  <div class="demo-banner" style="position:sticky;top:0;z-index:40;">
+    <div><strong>CitePilot Studio v3.0 — Live Interactive Demo</strong> &nbsp;&middot;&nbsp; Sample data loaded. Click through all 7 workspaces, edit prompts, or preview the white editorial PDF report.</div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <a href="index.html" class="btn btn-sm btn-ghost">&larr; Back to Site</a>
+      <a href="index.html#kit" class="btn btn-primary btn-sm">Unlock Full v3.0 OS &mdash; $39</a>
     </div>
-  </header>
+  </div>
 
-  <main class="workspace-shell">
-    <section class="intro-band">
-      <div class="intro-text">
-        <h1 class="intro-title">AEO / GEO Operating System v2.0</h1>
-        <p class="intro-sub">Test the live HTML parser &amp; validation gate from <code>n8n-aeo-geo-auditor.json</code>&mdash;and inspect all 28 real files packaged inside <code>aeo-geo-agent-kit-v2.0.zip</code>.</p>
-      </div>
-      <div class="intro-stats">
-        <div class="stat-item"><span class="stat-val" id="stat-files">28</span><span class="stat-lbl">Real files</span></div>
-        <div class="stat-sep" aria-hidden="true"></div>
-        <div class="stat-item"><span class="stat-val">2</span><span class="stat-lbl">n8n workflows</span></div>
-        <div class="stat-sep" aria-hidden="true"></div>
-        <div class="stat-item"><span class="stat-val">$39</span><span class="stat-lbl">Launch price</span></div>
-      </div>
-    </section>
-
-    <!-- TAB 1: LIVE PIPELINE DEMO -->
-    <section id="dpanel-demo" class="tool-panel active">
-      <div class="pipeline-steps" id="pipeline-steps">
-        <div class="pipe-step" id="step-1"><div class="pipe-num">Step 01</div><div class="pipe-name">Read Sheet Row</div></div>
-        <div class="pipe-step" id="step-2"><div class="pipe-num">Step 02</div><div class="pipe-name">Fetch HTML</div></div>
-        <div class="pipe-step" id="step-3"><div class="pipe-num">Step 03</div><div class="pipe-name">Parse Signals</div></div>
-        <div class="pipe-step" id="step-4"><div class="pipe-num">Step 04</div><div class="pipe-name">Build LLM Prompt</div></div>
-        <div class="pipe-step" id="step-5"><div class="pipe-num">Step 05</div><div class="pipe-name">Validate &amp; Gate</div></div>
-        <div class="pipe-step" id="step-6"><div class="pipe-num">Step 06</div><div class="pipe-name">Update CRM Row</div></div>
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">CitePilot Studio</div>
+          <div class="brand-sub">AEO &amp; GEO OS &middot; v3.0</div>
+        </div>
       </div>
 
-      <div class="studio-frame">
-        <div class="frame-toolbar">
-          <div class="frame-title-group">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="frame-filename">n8n-aeo-geo-auditor.json &mdash; sandbox runner</span>
-          </div>
-          <div class="demo-controls">
-            <select id="demo-sample" aria-label="Choose demo website HTML" style="width:auto; padding:5px 10px; font-size:0.82rem;">
-              <option value="citepilot">Demo 1: CitePilot Homepage (Real HTML)</option>
-              <option value="weak">Demo 2: Weak Marketing Site (Fluff HTML)</option>
-              <option value="saas">Demo 3: Strong SaaS Pricing Page HTML</option>
-            </select>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-run-demo">&#9654; Run Audit Pipeline</button>
+      <div class="nav-group">
+        <div class="nav-label">Workspace</div>
+        <button class="nav-btn active" data-view="overview" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Overview
+        </button>
+        <button class="nav-btn" data-view="audit" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/><path d="M11 8v6M8 11h6"/></svg>
+          Audit Lab
+          <span class="nav-pill" id="nav-pages-pill">3</span>
+        </button>
+        <button class="nav-btn" data-view="rewrites" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          Before / After
+          <span class="nav-pill">+58</span>
+        </button>
+        <button class="nav-btn" data-view="bots" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          AI Bots &amp; robots.txt
+          <span class="nav-pill">13</span>
+        </button>
+        <button class="nav-btn" data-view="prompts" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Prompt Tracker
+          <span class="nav-pill" id="nav-prompts-pill">25</span>
+        </button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-label">Client Deliverables</div>
+        <button class="nav-btn" data-view="report" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          PDF Client Report
+          <span class="nav-pill">PDF</span>
+        </button>
+        <button class="nav-btn" data-view="kit" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg>
+          Kit &amp; Automations
+          <span class="nav-pill">31</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-title"><span class="dot-live"></span> 100% Local Workspace</div>
+        <p>All audits, prompts, and branding stay saved privately in your browser. Zero monthly SaaS fees.</p>
+        <button type="button" class="btn btn-sm btn-block" id="btn-export-workspace">Export Backup JSON</button>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="btn-mobile-menu" aria-label="Open menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div>
+            <div class="page-crumb">CitePilot Studio v3.0</div>
+            <div class="page-title-bar" id="topbar-title">Overview</div>
           </div>
         </div>
+        <div class="topbar-actions">
+          <label class="btn btn-sm" style="cursor:pointer;">
+            Import report.json
+            <input type="file" id="import-json-input" accept=".json" hidden />
+          </label>
+          <button type="button" class="btn btn-primary btn-sm" id="btn-quick-pdf">Export PDF Report</button>
+        </div>
+      </header>
 
-        <div class="split-pane">
-          <div class="pane pane-left">
-            <div class="pane-label-bar"><span>Raw HTML Input &amp; Parsed Signals</span><span class="muted-meta" id="demo-url-label">https://citepilot.example.com</span></div>
-            <div class="pane-body">
-              <div class="demo-banner">
-                <strong>What is real vs. simulated:</strong> Steps 01&ndash;04 and Step 05&rsquo;s validation gate execute the <strong>actual JavaScript</strong> from your paid n8n workflow. Because this browser demo has no API key attached, the LLM response in Step 04 uses a grounded preview matching the schema.
-              </div>
-              <div class="section-subhead">Deterministic HTML Signals Extracted</div>
-              <div id="det-chips" class="badge-row"></div>
-              <pre id="det-json" class="code-output" style="max-height:300px;"></pre>
-              <div class="section-subhead">Raw HTML Preview (Editable)</div>
-              <textarea id="demo-html-input" rows="8" style="min-height:140px; font-family:var(--font-mono); font-size:0.76rem;"></textarea>
+      <main class="workspace">
+        <!-- ==================== 1. OVERVIEW ==================== -->
+        <section class="view-panel active" id="view-overview">
+          <div class="view-head">
+            <div>
+              <h1>AI Search Command Center</h1>
+              <p>Track crawlability, extractable structure, bot policies, prompt citations, and client-ready executive reports — all in one offline studio.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" data-goto="audit">+ Audit New Page</button>
+              <button type="button" class="btn btn-emerald btn-sm" data-goto="report">Open White-Label PDF</button>
             </div>
           </div>
 
-          <div class="pane pane-right">
-            <div class="pane-label-bar"><span>Validated Output Row (Google Sheets)</span><span id="demo-status-tag" class="verdict-tag">READY</span></div>
-            <div class="pane-body">
-              <div class="gauge-header">
-                <div class="radial-wrap">
-                  <svg class="radial-svg" viewBox="0 0 120 120">
-                    <circle class="radial-track" cx="60" cy="60" r="50"></circle>
-                    <circle id="demo-ring" class="radial-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"></circle>
-                  </svg>
-                  <div class="radial-center">
-                    <span id="demo-score" class="score-num">&mdash;</span>
-                    <span class="score-of">/ 100</span>
+          <div class="grid-4" id="kpi-grid"></div>
+
+          <div class="grid-7-5">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">6-Pillar Readiness Benchmark</h2>
+                  <p class="card-sub">Average score across all audited pages in your workspace</p>
+                </div>
+                <span class="badge badge-emerald" id="ov-tier-badge">Strong Foundation</span>
+              </div>
+              <div class="bar-list" id="ov-pillars"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">AI Crawler Access Policy</h2>
+                  <p class="card-sub">13 verified 2026 bots &amp; training control tokens</p>
+                </div>
+                <button type="button" class="btn btn-sm btn-ghost" data-goto="bots">Configure &rarr;</button>
+              </div>
+              <div class="donut-wrap" id="ov-bot-donut"></div>
+            </div>
+          </div>
+
+          <div class="grid-7-5">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Priority Fix Queue</h2>
+                  <p class="card-sub">Highest-leverage technical &amp; structural improvements detected</p>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:9px;" id="ov-fix-queue"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Launch Checklist</h2>
+                  <p class="card-sub"><span id="ov-check-count">0 / 8</span> completed &middot; saved automatically</p>
+                </div>
+              </div>
+              <div class="checklist" id="ov-checklist"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Share of Voice by AI Engine</h2>
+                <p class="card-sub">Live summary computed from your 25-prompt tracker</p>
+              </div>
+              <button type="button" class="btn btn-sm btn-ghost" data-goto="prompts">Open Tracker &rarr;</button>
+            </div>
+            <div class="grid-4" id="ov-sov-grid"></div>
+          </div>
+        </section>
+
+        <!-- ==================== 2. AUDIT LAB ==================== -->
+        <section class="view-panel" id="view-audit">
+          <div class="view-head">
+            <div>
+              <h1>Live Audit Lab</h1>
+              <p>Paste any landing page copy or raw HTML to score all 6 AEO/GEO pillars in real time, detect missing signals, and save it straight into your client PDF report.</p>
+            </div>
+            <div class="seg-bar" aria-label="Load demo page preset">
+              <button type="button" class="seg-btn active" data-audit-preset="saas">B2B SaaS</button>
+              <button type="button" class="seg-btn" data-audit-preset="local">Local Clinic</button>
+              <button type="button" class="seg-btn" data-audit-preset="docs">Dev Docs</button>
+            </div>
+          </div>
+
+          <div class="grid-5-7">
+            <div class="card" style="display:flex;flex-direction:column;gap:14px;">
+              <div class="field">
+                <label class="field-label" for="audit-url">Page URL / Label</label>
+                <input class="input" id="audit-url" type="text" placeholder="https://example.com/pricing" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="audit-input">Paste Page Copy or HTML Source</label>
+                <textarea class="textarea" id="audit-input" style="min-height:240px;font-family:var(--font-mono);font-size:12px;" placeholder="Paste HTML or visible page text here..."></textarea>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" id="btn-save-page">Save to Audited Pages</button>
+                <button type="button" class="btn" id="btn-clear-audit">Clear</button>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-head">
+                  <div>
+                    <h2 class="card-title">Live Diagnostic Breakdown</h2>
+                    <p class="card-sub" id="audit-meta-sub">Analyzing structural &amp; factual signals locally</p>
+                  </div>
+                  <div id="audit-score-badge" class="badge badge-emerald" style="font-size:13px;padding:4px 12px;">— / 100</div>
+                </div>
+                <div class="bar-list" id="audit-pillars"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-head">
+                  <h2 class="card-title">Detected Gaps &amp; Quick Wins</h2>
+                </div>
+                <div id="audit-findings" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Audited Pages in Workspace</h2>
+                <p class="card-sub">Every saved page feeds directly into Overview KPIs and the PDF Client Report</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Page / URL</th>
+                    <th>Score</th>
+                    <th>Words</th>
+                    <th>JSON-LD</th>
+                    <th>Top Gap</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="audit-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 3. BEFORE / AFTER STUDIO ==================== -->
+        <section class="view-panel" id="view-rewrites">
+          <div class="view-head">
+            <div>
+              <h1>Before / After Rewrite Studio</h1>
+              <p>See exactly why fluff pages get skipped by AI answer engines — and copy proven answer-first rewrites paired with clean JSON-LD markup.</p>
+            </div>
+            <div class="seg-bar" id="rewrite-tabs">
+              <button type="button" class="seg-btn active" data-rw="hero">Homepage Hero</button>
+              <button type="button" class="seg-btn" data-rw="pricing">Pricing Page</button>
+              <button type="button" class="seg-btn" data-rw="local">Local Service</button>
+            </div>
+          </div>
+
+          <div class="card" id="rw-showcase-card"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Live Rewrite Sandbox</h2>
+                <p class="card-sub">Paste your own weak paragraph on the left and craft an extractable version on the right</p>
+              </div>
+              <div id="rw-sandbox-jump" class="score-jump"><s>32</s> &rarr; <span>88</span> (+56 pts)</div>
+            </div>
+            <div class="compare-grid">
+              <div class="field">
+                <label class="field-label" for="rw-orig">Original Draft (Score: <span id="rw-orig-score">—</span>)</label>
+                <textarea class="textarea" id="rw-orig" style="min-height:150px;"></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rw-new">Your Answer-First Rewrite (Score: <span id="rw-new-score">—</span>)</label>
+                <textarea class="textarea" id="rw-new" style="min-height:150px;"></textarea>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 4. AI BOTS & ROBOTS.TXT ==================== -->
+        <section class="view-panel" id="view-bots">
+          <div class="view-head">
+            <div>
+              <h1>AI Crawler Matrix &amp; <code>robots.txt</code></h1>
+              <p>Separate search citation bots, live user fetchers, and model-training control tokens properly — using verified late-2026 standards.</p>
+            </div>
+            <div class="seg-bar" id="bot-presets">
+              <button type="button" class="seg-btn active" data-bot-preset="citation">Citation-First</button>
+              <button type="button" class="seg-btn" data-bot-preset="allow">Allow All</button>
+              <button type="button" class="seg-btn" data-bot-preset="search">Search Only</button>
+              <button type="button" class="seg-btn" data-bot-preset="strict">Block AI Training</button>
+            </div>
+          </div>
+
+          <div class="callout">
+            <strong>Silent blocker check:</strong> Cloudflare Bot Fight Mode and WAF rules can block <code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, or <code>PerplexityBot</code> <em>before</em> your <code>robots.txt</code> file is ever read. Always whitelist verified search crawlers in your CDN settings too.
+          </div>
+
+          <div class="grid-7-5">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">13 Verified AI Crawlers &amp; Control Tokens</h2>
+                  <p class="card-sub">Toggle any policy below — <code>robots.txt</code> updates instantly</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Bot Token</th>
+                      <th>Category</th>
+                      <th>Role</th>
+                      <th style="text-align:right;">Allow</th>
+                    </tr>
+                  </thead>
+                  <tbody id="bot-matrix-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:16px;">
+              <div class="card">
+                <div class="card-head">
+                  <h2 class="card-title">Generated <code>robots.txt</code></h2>
+                  <div style="display:flex;gap:6px;">
+                    <button type="button" class="btn btn-sm" id="btn-copy-robots">Copy</button>
+                    <button type="button" class="btn btn-sm btn-primary" id="btn-dl-robots">Download</button>
                   </div>
                 </div>
-                <div class="gauge-copy">
-                  <div class="gauge-title" id="demo-brand-title">Click &ldquo;Run Audit Pipeline&rdquo;</div>
-                  <p class="score-caption" id="demo-summary">Pick any sample website above and execute the real 6-step pipeline to inspect extracted signals, estimated API token cost, answer-first rewrite, and FAQ JSON-LD.</p>
-                </div>
+                <pre class="code-box" id="robots-output" style="max-height:360px;overflow-y:auto;"></pre>
               </div>
 
-              <div class="result-cards" id="demo-results">
-                <div class="res-block">
-                  <div class="res-head"><span class="section-subhead">Token &amp; API Cost Estimate</span><span class="muted-meta" id="demo-cost">&mdash;</span></div>
-                  <div class="res-text" id="demo-crawler-notes">Waiting for pipeline run...</div>
-                </div>
-                <div class="res-block">
-                  <div class="res-head"><span class="section-subhead">Answer-First Rewrite (40&ndash;60w)</span><button type="button" class="text-btn" id="btn-copy-rewrite">Copy</button></div>
-                  <div class="res-text" id="demo-rewrite">&mdash;</div>
-                </div>
-                <div class="res-block">
-                  <div class="res-head"><span class="section-subhead">Top Gaps Found</span></div>
-                  <div class="res-text" id="demo-gaps">&mdash;</div>
-                </div>
-                <div class="res-block">
-                  <div class="res-head"><span class="section-subhead">Generated FAQ JSON-LD &amp; /llms.txt Entry</span><button type="button" class="text-btn" id="btn-copy-demo-ld">Copy JSON-LD</button></div>
-                  <pre id="demo-jsonld" class="code-output" style="max-height:160px; font-size:0.75rem;"></pre>
-                </div>
+              <div class="callout callout-sky">
+                <strong>Honest note on <code>/llms.txt</code>:</strong> Google states <code>/llms.txt</code> is not required for AI Overviews, and consumer search engines rarely rely on it. Its real value today is helping <strong>coding agents &amp; developer docs</strong>.
               </div>
             </div>
           </div>
-        </div>
+        </section>
+
+        <!-- ==================== 5. PROMPT TRACKER ==================== -->
+        <section class="view-panel" id="view-prompts">
+          <div class="view-head">
+            <div>
+              <h1>25-Prompt AI Visibility Tracker</h1>
+              <p>Click any status pill to cycle between <strong>Cited</strong>, <strong>Mentioned</strong>, <strong>Not Cited</strong>, and <strong>Pending</strong>. Export straight to CSV anytime.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btn-add-prompt">+ Add Prompt</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-export-csv">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="grid-4" id="pt-sov-grid"></div>
+
+          <div class="card">
+            <div class="card-head">
+              <div style="display:flex;gap:8px;flex-wrap:wrap;flex:1;">
+                <input class="input" id="pt-search" type="text" placeholder="Search prompts or competitors..." style="max-width:280px;" />
+                <select class="select" id="pt-filter" style="max-width:170px;">
+                  <option value="all">All Intents</option>
+                  <option value="Category Best">Category Best</option>
+                  <option value="Comparison">Comparison</option>
+                  <option value="Pricing">Pricing</option>
+                  <option value="Problem">Problem</option>
+                  <option value="Use Case">Use Case</option>
+                  <option value="Local">Local</option>
+                </select>
+              </div>
+              <span class="badge badge-muted" id="pt-count-badge">25 prompts</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Intent</th>
+                    <th style="min-width:240px;">Prompt</th>
+                    <th>ChatGPT</th>
+                    <th>Perplexity</th>
+                    <th>Gemini</th>
+                    <th>Google AIO</th>
+                    <th style="min-width:130px;">Competitor Cited</th>
+                  </tr>
+                </thead>
+                <tbody id="pt-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 6. WHITE-LABEL PDF REPORT ==================== -->
+        <section class="view-panel" id="view-report">
+          <div class="view-head">
+            <div>
+              <h1>White-Label Executive PDF Report</h1>
+              <p>Designed on crisp editorial white paper — print-ready for paying agency clients ($497–$1,500+ audits). Customize branding on the left and click Print / Save PDF.</p>
+            </div>
+            <button type="button" class="btn btn-primary" id="btn-print-report">Print / Save as PDF</button>
+          </div>
+
+          <div class="report-shell">
+            <div class="card report-controls">
+              <div class="card-head" style="margin-bottom:4px;">
+                <h2 class="card-title">Report Branding</h2>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-in-agency">Agency / Studio Name</label>
+                <input class="input" id="rpt-in-agency" type="text" value="Northstar Search Advisory" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-in-initials">Logo Monogram (2 letters)</label>
+                <input class="input" id="rpt-in-initials" type="text" maxlength="3" value="NS" />
+              </div>
+              <div class="field">
+                <label class="field-label">Executive Accent Palette</label>
+                <div class="swatch-row" id="rpt-swatches">
+                  <button type="button" class="swatch active" data-color="#0f172a" style="background:#0f172a;" title="Obsidian Slate"></button>
+                  <button type="button" class="swatch" data-color="#047857" style="background:#047857;" title="Forest Emerald"></button>
+                  <button type="button" class="swatch" data-color="#1e3a8a" style="background:#1e3a8a;" title="Executive Navy"></button>
+                  <button type="button" class="swatch" data-color="#9a3412" style="background:#9a3412;" title="Burnt Copper"></button>
+                  <button type="button" class="swatch" data-color="#374151" style="background:#374151;" title="Graphite"></button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-in-client">Client Name</label>
+                <input class="input" id="rpt-in-client" type="text" value="Acme Cloud Systems" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-in-domain">Client Domain</label>
+                <input class="input" id="rpt-in-domain" type="text" value="acmecloud.io" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="rpt-in-note">Executive Summary Note</label>
+                <textarea class="textarea" id="rpt-in-note" style="min-height:92px;">This baseline evaluates Acme Cloud Systems across verified late-2026 AI crawler policies, answer-first content extractability, factual density, and JSON-LD schema accuracy. Note: no vendor can guarantee AI citations — these fixes establish the technical eligibility and extractability foundation required before scaling off-site authority.</textarea>
+              </div>
+              <div class="field">
+                <label class="field-label">Included Sections</label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+                  <input type="checkbox" id="rpt-chk-bots" checked /> 13-Bot Access Matrix
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+                  <input type="checkbox" id="rpt-chk-pages" checked /> Audited Page Scorecards
+                </label>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2);cursor:pointer;">
+                  <input type="checkbox" id="rpt-chk-roadmap" checked /> 30-Day Action Roadmap
+                </label>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="btn-print-report-2">Print / Save as PDF</button>
+            </div>
+
+            <div class="paper-stage">
+              <article class="paper-sheet" id="report-paper"></article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== 7. KIT & AUTOMATIONS ==================== -->
+        <section class="view-panel" id="view-kit">
+          <div class="view-head">
+            <div>
+              <h1>Kit &amp; Automations Hub</h1>
+              <p>Quick-launch commands, n8n workflows, deployable code snippets, prompts, and agency closing templates bundled inside your v3.0 package.</p>
+            </div>
+          </div>
+
+          <div class="grid-3" id="kit-cards-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL FOR COMMAND / FILE PREVIEW -->
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-title">Details</h3>
+        <button type="button" class="btn btn-sm btn-ghost" id="modal-close">&times; Close</button>
       </div>
-    </section>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
 
-    <!-- TAB 2: INSIDE THE ZIP -->
-    <section id="dpanel-files" class="tool-panel">
-      <div class="studio-frame">
-        <div class="frame-toolbar">
-          <div class="frame-title-group">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="frame-filename" id="active-file-path">README.md</span>
-          </div>
-          <div class="view-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-file">Copy File Contents</button>
-          </div>
-        </div>
-        <div class="explorer-grid">
-          <aside class="file-tree" id="file-tree" aria-label="Package files"></aside>
-          <div class="file-viewer">
-            <pre class="viewer-pre" id="file-viewer-content"></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="product-demo-data.js?v=2"></script>
-  <script>
-const DATA = window.PRODUCT_DEMO_DATA || { kitFiles: {}, citepilotHtml: '', zipBytes: 0, fileCount: 0 };
-
-function toast(msg) {
-  const el = document.getElementById('toast');
-  el.textContent = msg; el.classList.add('show');
-  setTimeout(() => el.classList.remove('show'), 2100);
-}
-function copyText(txt, label='Copied') {
-  navigator.clipboard?.writeText(txt).then(() => toast(label)).catch(() => toast('Press Ctrl/Cmd+C'));
-}
-
-// Tabs
-document.querySelectorAll('[data-dtab]').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const t = btn.dataset.dtab;
-    document.querySelectorAll('[data-dtab]').forEach(b => {
-      b.classList.toggle('active', b === btn);
-      b.setAttribute('aria-selected', String(b === btn));
-    });
-    document.getElementById('dpanel-demo').classList.toggle('active', t === 'demo');
-    document.getElementById('dpanel-files').classList.toggle('active', t === 'files');
-  });
-});
-
-// Sample HTMLs
-const SAMPLES = {
-  citepilot: {
-    brand: 'CitePilot',
-    url: 'https://citepilot.example.com',
-    query: 'free aeo geo audit tool',
-    html: DATA.citepilotHtml || '<html><head><title>CitePilot</title></head><body><h1>Audit your site for AI search.</h1></body></html>',
-    mockAudit: {
-      aeo_geo_score: 88,
-      priority: 'LOW',
-      confidence_score: 92,
-      audit_summary: 'Clear single H1, structured comparison table, FAQ section, and concrete pricing ($29/$49). Main missing element is live <script type="application/ld+json"> markup in <head>.',
-      crawler_notes: 'Server-readable HTML detected. Verify robots.txt allows OAI-SearchBot, Claude-SearchBot, PerplexityBot, and Googlebot.',
-      top_gaps: 'Add live FAQPage + SoftwareApplication JSON-LD in <head>; rephrase H2s as direct buyer questions; add a Last Updated date.',
-      answer_first_rewrite: 'CitePilot is a free browser-only AEO and GEO workbench for scoring content extractability, generating late-2026 AI crawler robots.txt rules, building llms.txt, and exporting JSON-LD schema—with an optional $29 n8n and coding-agent kit for batch site audits.',
-      llms_txt_entry: '- [CitePilot](https://citepilot.example.com): Free client-side AEO/GEO scorer, AI robots.txt, llms.txt, and JSON-LD tools.',
-      jsonld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Does CitePilot upload or store my content?', acceptedAnswer: { '@type': 'Answer', text: 'No. Every tab runs 100% client-side in your browser using plain JavaScript.' } }] }
-    }
-  },
-  weak: {
-    brand: 'ElevateX Solutions',
-    url: 'https://elevatex-demo.example.com',
-    query: 'b2b workflow automation pricing',
-    html: `<!DOCTYPE html><html><head><title>ElevateX - Welcome</title></head><body>
-<h1>Unlock Seamless Digital Transformation</h1>
-<p>In today's fast-paced digital landscape, businesses everywhere need innovative, cutting-edge, revolutionary synergy to achieve amazing results effortlessly. Contact us today to reach the next level!</p>
-</body></html>`,
-    mockAudit: {
-      aeo_geo_score: 21,
-      priority: 'HIGH',
-      confidence_score: 38,
-      audit_summary: 'Thin HTML (~32 words), missing meta description, zero concrete numbers/pricing, zero lists or tables, and no JSON-LD schema. Routed to NEEDS_MANUAL_CHECK by safety gate.',
-      crawler_notes: 'Thin HTML / possibly JS-rendered or blocked — confidence below 65 threshold; manual review required before rewriting.',
-      top_gaps: 'Add meta description; replace fluff intro with 40–60 word direct answer; add pricing/specs & comparison table; add question H2s; add Organization/FAQPage JSON-LD.',
-      answer_first_rewrite: 'ElevateX automates [INSERT CORE WORKFLOW] for [INSERT TARGET TEAM SIZE], starting at [$X/month]. Teams typically save [INSERT HOURS/WEEK] compared with manual spreadsheet handoffs—best for [IDEAL FIT], not ideal if [LIMITATION].',
-      llms_txt_entry: '- [ElevateX](https://elevatex-demo.example.com): [INSERT 1-SENTENCE FACTUAL PRODUCT SUMMARY].',
-      jsonld: { '@context': 'https://schema.org', '@type': 'Organization', name: 'ElevateX Solutions', url: 'https://elevatex-demo.example.com', description: '[INSERT VERIFIED FACTUAL DESCRIPTION]' }
-    }
-  },
-  saas: {
-    brand: 'Plausible-Style Analytics',
-    url: 'https://simpleanalytics-demo.example.com/pricing',
-    query: 'privacy first web analytics pricing 2026',
-    html: `<!DOCTYPE html><html><head>
-<title>Simple Analytics Pricing 2026 — Plans from $9/mo</title>
-<meta name="description" content="Transparent flat pricing for privacy-first web analytics starting at $9/month for 10k events with EU hosting and zero cookie banners." />
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Do I need a cookie banner?","acceptedAnswer":{"@type":"Answer","text":"No."}}]}<\/script>
-</head><body>
-<h1>Simple Analytics Pricing for Small SaaS Teams</h1>
-<p>Privacy-first analytics for small SaaS sites (10k to 100k monthly events) starts at $9/month and scales flatly to $29/month in 2026, with EU data residency and no cookie banner required.</p>
-<h2>Which plan should you pick?</h2>
-<table><tr><th>Plan</th><th>Monthly Price</th><th>Events</th></tr><tr><td>Starter</td><td>$9</td><td>10,000</td></tr><tr><td>Growth</td><td>$19</td><td>100,000</td></tr><tr><td>Scale</td><td>$29</td><td>250,000</td></tr></table>
-<h2>Who is this NOT ideal for?</h2>
-<ul><li>Teams needing session replays or heatmaps</li><li>Enterprise data warehouse ETL sync or HIPAA BAA compliance</li></ul>
-<h2>How fast is setup and cancellation?</h2>
-<p>Setup takes under 5 minutes by pasting one 1 KB script tag into your site header. Every plan includes full CSV and JSON API exports, EU-only processing, and 30-day no-questions-asked refund terms. You can cancel or downgrade directly from billing settings with zero annual lock-in or sales calls required.</p>
-<p>Compared with traditional enterprise analytics tools priced between $150 and $500 per month, flat-tier analytics keeps costs predictable as traffic grows across multiple domains and marketing landing pages.</p>
-</body></html>`,
-    mockAudit: {
-      aeo_geo_score: 94,
-      priority: 'LOW',
-      confidence_score: 96,
-      audit_summary: 'Exemplary AEO/GEO page: single H1, meta description, live FAQPage JSON-LD script tag, real HTML pricing table, question H2s, balanced trade-offs, and concrete numbers.',
-      crawler_notes: 'Static HTML cleanly parseable; live <script type="application/ld+json"> detected.',
-      top_gaps: 'Optional: add "Last updated" date above table and expand FAQPage to 4–5 billing/cancellation questions.',
-      answer_first_rewrite: 'Privacy-first analytics for small SaaS sites starts at $9/month (10,000 events) and scales to $19–$29/month with EU hosting and no cookie banner required. Best for lightweight traffic reporting; not ideal for session replays or warehouse ETL.',
-      llms_txt_entry: '- [Pricing](https://simpleanalytics-demo.example.com/pricing): Flat monthly tiers from $9 (10k events) to $19 (100k events) with EU hosting.',
-      jsonld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: 'Do I need a cookie banner?', acceptedAnswer: { '@type': 'Answer', text: 'No.' } }, { '@type': 'Question', name: 'What does the Starter tier include?', acceptedAnswer: { '@type': 'Answer', text: '$9/month for up to 10,000 monthly events with EU hosting.' } }] }
-    }
-  }
-};
-
-// EXACT signal parser from workflows/n8n-aeo-geo-auditor.json
-function parseDeterministicSignals(html) {
-  const extractTag = (h, regex) => { const m = h.match(regex); return m ? m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() : ''; };
-  const extractAll = (h, regex, maxItems = 12) => {
-    const out = []; let m;
-    while ((m = regex.exec(h)) !== null && out.length < maxItems) {
-      const c = m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
-      if (c) out.push(c);
-    }
-    return out;
-  };
-  const stripHtml = (h) => h.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<noscript[\s\S]*?<\/noscript>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/\s+/g, ' ').trim();
-  const title = extractTag(html, /<title[^>]*>([\s\S]*?)<\/title>/i);
-  const metaDesc = extractTag(html, /<meta[^>]+name=["']description["'][^>]+content=["']([^"']*)["']/i);
-  const h1List = extractAll(html, /<h1[^>]*>([\s\S]*?)<\/h1>/gi, 5);
-  const h2List = extractAll(html, /<h2[^>]*>([\s\S]*?)<\/h2>/gi, 12);
-  const hasJsonLd = /<script[^>]+type=["']application\/ld\+json["']/i.test(html);
-  const hasTable = /<table\b/i.test(html);
-  const listCount = (html.match(/<(ul|ol)\b/gi) || []).length;
-  const robotsMeta = extractTag(html, /<meta[^>]+name=["']robots["'][^>]+content=["']([^"']*)["']/i);
-  const cleanText = stripHtml(html);
-  const wordCount = cleanText ? cleanText.split(/\s+/).length : 0;
-  const numberHits = (cleanText.match(/\b\d+(?:[.,]\d+)?%?\b/g) || []).length;
-  return { title, title_length: title.length, meta_description: metaDesc, h1_count: h1List.length, h1_sample: h1List.slice(0, 2), h2_headings: h2List, question_h2_count: h2List.filter(x => x.includes('?')).length, has_json_ld: hasJsonLd, has_html_table: hasTable, list_element_count: listCount, robots_meta: robotsMeta, word_count: wordCount, numeric_fact_density_hits: numberHits };
-}
-
-function loadSample(key) {
-  const s = SAMPLES[key];
-  document.getElementById('demo-url-label').textContent = s.url;
-  document.getElementById('demo-html-input').value = s.html;
-}
-
-function runDemoPipeline() {
-  const key = document.getElementById('demo-sample').value;
-  const s = SAMPLES[key];
-  const html = document.getElementById('demo-html-input').value;
-  const steps = [1,2,3,4,5,6].map(i => document.getElementById(`step-${i}`));
-  steps.forEach(el => { el.className = 'pipe-step'; });
-
-  steps.forEach((el, idx) => {
-    setTimeout(() => { el.classList.add('running'); }, idx * 90);
-    setTimeout(() => { el.classList.remove('running'); el.classList.add('done'); }, idx * 90 + 130);
-  });
-
-  setTimeout(() => {
-    const det = parseDeterministicSignals(html);
-    const estInputTokens = Math.min(2400, Math.round((JSON.stringify(det).length + Math.min(4200, html.length)) / 4));
-    const estCost = ((estInputTokens * 0.00000015) + (750 * 0.0000006)).toFixed(4);
-    const isPass = det.word_count >= 120 && s.mockAudit.confidence_score >= 65;
-    const status = isPass ? 'AUDITED' : 'NEEDS_MANUAL_CHECK';
-    const score = s.mockAudit.aeo_geo_score;
-    const cls = score >= 80 ? 'good' : score >= 50 ? 'warn' : 'bad';
-
-    document.getElementById('det-chips').innerHTML = [
-      `<span class="stat-chip"><strong>${det.word_count}</strong> words</span>`,
-      `<span class="stat-chip ${det.h1_count === 1 ? 'good' : 'bad'}">H1: <strong>${det.h1_count}</strong></span>`,
-      `<span class="stat-chip ${det.has_json_ld ? 'good' : 'bad'}">JSON-LD script: <strong>${det.has_json_ld ? 'YES' : 'NO'}</strong></span>`,
-      `<span class="stat-chip ${det.has_html_table ? 'good' : ''}">Table: <strong>${det.has_html_table ? 'YES' : 'NO'}</strong></span>`,
-      `<span class="stat-chip">Facts/nums: <strong>${det.numeric_fact_density_hits}</strong></span>`
-    ].join('');
-    document.getElementById('det-json').textContent = JSON.stringify(det, null, 2);
-
-    const tag = document.getElementById('demo-status-tag');
-    tag.textContent = status;
-    tag.className = `verdict-tag ${isPass ? 'good' : 'warn'}`;
-
-    document.getElementById('demo-score').textContent = String(score);
-    const ring = document.getElementById('demo-ring');
-    ring.setAttribute('stroke-dashoffset', (314.16 - (score / 100) * 314.16).toFixed(2));
-    ring.style.stroke = cls === 'good' ? 'var(--good)' : cls === 'warn' ? 'var(--warn)' : 'var(--bad)';
-
-    document.getElementById('demo-brand-title').textContent = `${s.brand} — ${isPass ? 'Passed Gate' : 'Flagged for Review'}`;
-    document.getElementById('demo-summary').textContent = s.mockAudit.audit_summary;
-    document.getElementById('demo-cost').textContent = `~${estInputTokens} in + ~750 out tokens · ~$${estCost}/page`;
-    document.getElementById('demo-crawler-notes').textContent = s.mockAudit.crawler_notes;
-    document.getElementById('demo-rewrite').textContent = s.mockAudit.answer_first_rewrite;
-    document.getElementById('demo-gaps').textContent = s.mockAudit.top_gaps;
-    document.getElementById('demo-jsonld').textContent = `${JSON.stringify(s.mockAudit.jsonld, null, 2)}\n\n# /llms.txt entry:\n${s.mockAudit.llms_txt_entry}`;
-    toast(`Pipeline finished: ${status} (${score}/100)`);
-  }, 660);
-}
-
-document.getElementById('demo-sample').addEventListener('change', (e) => { loadSample(e.target.value); runDemoPipeline(); });
-document.getElementById('btn-run-demo').addEventListener('click', runDemoPipeline);
-document.getElementById('btn-copy-rewrite').addEventListener('click', () => copyText(document.getElementById('demo-rewrite').textContent, 'Copied answer-first rewrite'));
-document.getElementById('btn-copy-demo-ld').addEventListener('click', () => copyText(document.getElementById('demo-jsonld').textContent, 'Copied JSON-LD + llms.txt'));
-
-// Build File Explorer
-function initExplorer() {
-  const keys = Object.keys(DATA.kitFiles).sort();
-  document.getElementById('stat-files').textContent = String(keys.length);
-  document.getElementById('zip-meta-chip').textContent = `v2.0 · ${(DATA.zipBytes / 1024).toFixed(1)} KB`;
-
-  const groups = [
-    { name: 'Portal & Overview', match: k => !k.includes('/') },
-    { name: 'CLI Auditor (Node.js)', match: k => k.startsWith('cli/') },
-    { name: 'White-Label Report Studio', match: k => k.startsWith('agency-dashboard/') },
-    { name: 'n8n Workflows (2)', match: k => k.startsWith('workflows/') },
-    { name: 'Production Code Snippets', match: k => k.startsWith('snippets/') },
-    { name: 'Agency Monetization Kit', match: k => k.startsWith('agency-kit/') },
-    { name: 'Sample Audit Output', match: k => k.startsWith('sample-audit/') },
-    { name: 'Coding-Agent Skill', match: k => k.startsWith('skills/') },
-    { name: 'System Prompts (4)', match: k => k.startsWith('prompts/') },
-    { name: 'Templates & Trackers', match: k => k.startsWith('templates/') },
-    { name: 'Guides & Playbooks', match: k => k.startsWith('docs/') }
-  ];
-
-  const tree = document.getElementById('file-tree');
-  tree.innerHTML = '';
-  const showFile = (k, btn) => {
-    tree.querySelectorAll('.tree-item').forEach(b => b.classList.toggle('active', b === btn));
-    document.getElementById('active-file-path').textContent = k;
-    document.getElementById('file-viewer-content').textContent = DATA.kitFiles[k];
-  };
-
-  let firstBtn = null; let firstKey = null;
-  groups.forEach(g => {
-    const items = keys.filter(g.match);
-    if (!items.length) return;
-    const div = document.createElement('div'); div.className = 'tree-group';
-    div.innerHTML = `<div class="tree-group-title">${g.name}</div>`;
-    items.forEach(k => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.className = 'tree-item';
-      const label = k.includes('/') ? k.split('/').slice(1).join('/') : k;
-      const kb = (DATA.kitFiles[k].length / 1024).toFixed(1) + ' KB';
-      b.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${label}</span><span class="tree-size">${kb}</span>`;
-      b.addEventListener('click', () => showFile(k, b));
-      div.appendChild(b);
-      if (!firstBtn) { firstBtn = b; firstKey = k; }
-    });
-    tree.appendChild(div);
-  });
-  if (firstBtn) showFile(firstKey, firstBtn);
-}
-
-document.getElementById('btn-copy-file').addEventListener('click', () => copyText(document.getElementById('file-viewer-content').textContent, 'Copied file contents'));
-
-loadSample('citepilot');
-initExplorer();
-runDemoPipeline();
-  </script>
+  <script src="studio.js?v=3"></script>
 </body>
 </html>
