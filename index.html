@@ -3,492 +3,416 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CitePilot — AEO &amp; GEO Diagnostic Studio</title>
-  <meta name="description" content="Audit page extractability for AI answers, configure AI search vs. training bots in robots.txt, generate llms.txt, and export valid JSON-LD schema—100% client-side." />
-  <meta property="og:title" content="CitePilot — AEO &amp; GEO Diagnostic Studio" />
-  <meta property="og:description" content="Free client-side workbench for Answer Engine &amp; Generative Engine Optimization. Zero signup, zero API key required." />
-  <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E" />
+  <title>CitePilot — Find Out Why AI Search Skips Your Site (and Fix It Today)</title>
+  <meta name="description" content="Universal AEO &amp; GEO diagnostic and fix solver. Score any page for ChatGPT, Perplexity, and Google AI Overviews, get instant copy-paste fixes, and replace $250+/mo SaaS trackers." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
-  <div class="ambient-glow" aria-hidden="true"></div>
-
+  <!-- STICKY PURE-WHITE TOPBAR -->
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="topbar-left">
-        <a href="#top" class="wordmark" id="brand-link">
-          <svg class="wordmark-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="8"></circle>
-            <path d="M12 2v4M12 18v4M2 12h4M18 12h4"></path>
-          </svg>
-          <span>CitePilot</span>
-        </a>
-        <nav class="tool-tabs" role="tablist" aria-label="AEO and GEO tools">
-          <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-scorer" id="tab-scorer" data-tab="scorer">Content Scorer</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-robots" id="tab-robots" data-tab="robots">AI robots.txt</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-llms" id="tab-llms" data-tab="llms">llms.txt</button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-schema" id="tab-schema" data-tab="schema">JSON-LD</button>
-        </nav>
-      </div>
-      <div class="topbar-right">
-        <a href="product-demo.html?v=5" class="topbar-link" id="nav-demo-link">Live Studio Demo</a>
-        <a href="#kit" class="topbar-link">Compare</a>
-        <a href="#faq" class="topbar-link">FAQ</a>
-        <a href="#kit" class="btn btn-primary btn-sm" id="header-cta">Get v3.0 OS &mdash; $39</a>
+      <a href="#top" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        CitePilot
+      </a>
+      <nav class="top-nav" aria-label="Main navigation">
+        <a href="#audit">Instant Audit</a>
+        <a href="#benchmark">8-Site Benchmark</a>
+        <a href="#tools">Free Tools</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <div class="top-actions">
+        <a href="product-demo.html?v=6" class="btn btn-sm btn-demo-nav">Live Demo</a>
+        <a href="#pricing" class="btn btn-primary btn-sm">Get v4.0 &mdash; $39</a>
       </div>
     </div>
   </header>
 
-  <main id="top" class="workspace-shell">
-    <!-- COMPACT ARCHITECTURAL INTRO -->
-    <section class="intro-band">
-      <div class="intro-text">
-        <h1 class="intro-title">Audit your site for AI search.</h1>
-        <p class="intro-sub">Score extractability for ChatGPT, Perplexity, Claude, and AI Overviews—then generate verified <code>robots.txt</code>, <code>llms.txt</code>, and JSON-LD locally.</p>
-      </div>
-      <div class="intro-stats" aria-label="Tool specifications">
-        <div class="stat-item"><span class="stat-val">4</span><span class="stat-lbl">Free utilities</span></div>
-        <div class="stat-sep" aria-hidden="true"></div>
-        <div class="stat-item"><span class="stat-val">0</span><span class="stat-lbl">API keys needed</span></div>
-        <div class="stat-sep" aria-hidden="true"></div>
-        <div class="stat-item"><span class="stat-val">13</span><span class="stat-lbl">Verified bot tokens</span></div>
-      </div>
-    </section>
-
-    <!-- TAB 1: CONTENT SCORER -->
-    <section id="panel-scorer" class="tool-panel active" role="tabpanel" aria-labelledby="tab-scorer">
-      <div class="studio-frame">
-        <div class="frame-toolbar">
-          <div class="frame-title-group">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="frame-filename">aeo-geo-diagnostic</span>
+  <main id="top">
+    <!-- HERO + 10-SECOND INSTANT FIX PRESCRIPTION -->
+    <section class="hero" id="audit">
+      <div class="container">
+        <div class="hero-copy">
+          <span class="kicker">Late-2026 AI Search Standards &middot; 100% Browser-Side</span>
+          <h1>Find out why AI search <em>skips your site</em> &mdash; and fix it today.</h1>
+          <p class="hero-sub">Built for anyone with a website: SaaS, local businesses, stores, blogs, and agencies. Paste any page below to see your readiness score, top 3 exact blockers, and <strong>1 copy-paste fix free</strong>.</p>
+          <div class="hero-ctas">
+            <a href="#rx-widget" class="btn btn-primary btn-lg">Run Free Instant Audit &darr;</a>
+            <a href="product-demo.html?v=6" class="btn btn-lg">Explore Studio v4.0 Demo &rarr;</a>
           </div>
-          <div class="view-actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="btn-score-weak">Test weak draft</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-score-strong">Reset strong example</button>
+          <div class="trust-strip">
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Zero signup required</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Nothing leaves your browser</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>One-time payment (no SaaS fee)</span>
+            <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>14-day refund guarantee</span>
           </div>
         </div>
 
-        <div class="split-pane">
-          <div class="pane pane-left">
-            <div class="pane-label-bar">
-              <span>Document Input</span>
-              <span class="muted-meta">Markdown / Plain text</span>
-            </div>
-            <div class="pane-body">
-              <div class="field">
-                <label for="geo-title">H1 / Page Title</label>
-                <input id="geo-title" type="text" value="How Much Does Web Analytics Cost for a Small SaaS in 2026?" />
-              </div>
-              <div class="field field-grow">
-                <label for="geo-body">Page Copy</label>
-                <textarea id="geo-body" rows="15">Lightweight privacy-first web analytics for a small SaaS (10k–100k monthly pageviews) typically costs between $9 and $29 per month in 2026. Compared with enterprise suites charging $150+/month, flat-tier tools cover core traffic, referrers, and conversion goals without requiring cookie banners.
-
-## What should you compare before switching?
-Check three verifiable limits: monthly event cap, EU/US data residency, and raw CSV/API export access.
-
-- Starter tier: $9/month for up to 10,000 events
-- Growth tier: $19/month for up to 100,000 events
-- Script size: under 1 KB gzipped
-
-## Who is this NOT ideal for?
-Teams needing deep multi-touch ad attribution, session replays, or enterprise warehouse sync should stay on full product-analytics suites.
-
-## How fast is setup?
-1. Paste one script tag inside <head>.
-2. Verify live visits within 60 seconds.
-3. Import historical CSV stats if migrating from an older tool.</textarea>
-              </div>
+        <!-- INTERACTIVE FIX PRESCRIPTION -->
+        <div class="rx-shell" id="rx-widget">
+          <div class="rx-bar">
+            <div class="rx-bar-title"><span class="live-dot"></span> Instant Fix Prescription &mdash; Try a sample or paste your own page</div>
+            <div class="preset-pills" role="group" aria-label="Sample site types">
+              <button type="button" class="pill-btn active" data-rx-preset="weak">Weak Homepage</button>
+              <button type="button" class="pill-btn" data-rx-preset="saas">B2B SaaS</button>
+              <button type="button" class="pill-btn" data-rx-preset="local">Local Business</button>
+              <button type="button" class="pill-btn" data-rx-preset="store">Online Store</button>
             </div>
           </div>
 
-          <div class="pane pane-right">
-            <div class="pane-label-bar">
-              <span><i class="live-dot" aria-hidden="true"></i>Live Diagnostics</span>
-              <span id="geo-verdict" class="verdict-tag good">Citation-Ready</span>
+          <div class="rx-grid">
+            <div class="rx-left">
+              <div class="field">
+                <label for="rx-url">Page Title or URL</label>
+                <input class="input" id="rx-url" type="text" />
+              </div>
+              <div class="field">
+                <label for="rx-text">Paste Page Copy or HTML Source</label>
+                <textarea class="textarea" id="rx-text" placeholder="Paste your landing page text or HTML here..."></textarea>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;">
+                <span style="font-size:12px;color:var(--ink-3);" id="rx-word-meta">Analyzing locally in real time</span>
+                <button type="button" class="btn btn-sm" id="btn-rx-clear">Clear &amp; Paste Mine</button>
+              </div>
             </div>
-            <div class="pane-body">
-              <div class="gauge-header">
-                <div class="radial-wrap" aria-label="Citation readiness score gauge">
-                  <svg class="radial-svg" viewBox="0 0 120 120">
-                    <circle class="radial-track" cx="60" cy="60" r="50"></circle>
-                    <circle id="geo-score-bar" class="radial-fill" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="12"></circle>
+
+            <div class="rx-right">
+              <div class="rx-score-head">
+                <div class="ring-box">
+                  <svg viewBox="0 0 88 88" width="88" height="88" style="transform:rotate(-90deg);">
+                    <circle cx="44" cy="44" r="36" fill="none" stroke="#e2e8f0" stroke-width="9"/>
+                    <circle id="rx-ring" cx="44" cy="44" r="36" fill="none" stroke="#047857" stroke-width="9" stroke-linecap="round" stroke-dasharray="226.19" stroke-dashoffset="160"/>
                   </svg>
-                  <div class="radial-center">
-                    <span id="geo-score-total" class="score-num">96</span>
-                    <span class="score-of">/ 100</span>
-                  </div>
+                  <div class="ring-center"><strong id="rx-score-num">0</strong><span>/ 100</span></div>
                 </div>
-                <div class="gauge-copy">
-                  <div class="gauge-title">Citation-Readiness Index</div>
-                  <p class="score-caption">Scores answer-first clarity, question hierarchy, verifiable data density, scannable formatting, neutrality, and extractable paragraph rhythm.</p>
+                <div class="rx-score-copy">
+                  <span class="verdict-pill v-bad" id="rx-verdict">Needs Fixes</span>
+                  <h3 id="rx-verdict-title">AI engines likely skip this page</h3>
+                  <p id="rx-verdict-sub">Fix the blockers below to improve extractability.</p>
                 </div>
               </div>
 
-              <div class="section-subhead">Pillar Breakdown</div>
-              <div id="geo-metrics" class="pillar-grid"></div>
-
-              <div class="section-subhead">Diagnostic Notes</div>
-              <ul id="geo-fixes" class="fixes-list"></ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: AI ROBOTS.TXT -->
-    <section id="panel-robots" class="tool-panel" role="tabpanel" aria-labelledby="tab-robots">
-      <div class="studio-frame">
-        <div class="frame-toolbar">
-          <div class="frame-title-group">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="frame-filename">robots.txt</span>
-          </div>
-          <div class="view-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-robots">Copy</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-download-robots">Download robots.txt</button>
-          </div>
-        </div>
-
-        <div class="split-pane">
-          <div class="pane pane-left">
-            <div class="pane-label-bar">
-              <span>Crawler Access Policy</span>
-              <div class="seg-group">
-                <button type="button" class="preset-btn active" id="robots-preset-citation" data-rpreset="citation">Citation-first</button>
-                <button type="button" class="preset-btn" id="robots-preset-open" data-rpreset="open">Allow all</button>
-                <button type="button" class="preset-btn" id="robots-preset-strict" data-rpreset="strict">Search only</button>
-              </div>
-            </div>
-            <div class="pane-body">
-              <div class="field" style="margin-bottom: 10px;">
-                <label for="robots-sitemap">Sitemap URL</label>
-                <input id="robots-sitemap" type="text" value="https://yourdomain.com/sitemap.xml" />
-              </div>
-              <div id="bots-container" class="bots-container"></div>
-            </div>
-          </div>
-
-          <div class="pane pane-right">
-            <div class="pane-label-bar">
-              <span>Generated File</span>
-              <span class="muted-meta">UTF-8 / text/plain</span>
-            </div>
-            <div class="pane-body pane-code">
-              <pre id="robots-output" class="code-output"></pre>
-              <div class="inline-note">
-                <strong>Technical note:</strong> <code>Google-Extended</code> and <code>Applebot-Extended</code> only opt out of foundation-model training—blocking them leaves Google Search and AI Overviews intact. Also verify Cloudflare/Vercel edge bot toggles separately.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: LLMS.TXT -->
-    <section id="panel-llms" class="tool-panel" role="tabpanel" aria-labelledby="tab-llms">
-      <div class="studio-frame">
-        <div class="frame-toolbar">
-          <div class="frame-title-group">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="frame-filename">llms.txt</span>
-          </div>
-          <div class="view-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-llms">Copy</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-download-llms">Download llms.txt</button>
-          </div>
-        </div>
-
-        <div class="split-pane">
-          <div class="pane pane-left">
-            <div class="pane-label-bar">
-              <span>Site Index Metadata</span>
-              <span class="muted-meta">Markdown Spec</span>
-            </div>
-            <div class="pane-body">
-              <div class="field">
-                <label for="llms-name">Site or product name (H1)</label>
-                <input id="llms-name" type="text" value="Acme Analytics" />
-              </div>
-              <div class="field">
-                <label for="llms-summary">Summary line (blockquote)</label>
-                <input id="llms-summary" type="text" value="Privacy-first web analytics for SaaS teams and solo founders, starting at $9/month with no cookie banner required." />
-              </div>
-              <div class="field">
-                <label for="llms-context">Context note</label>
-                <textarea id="llms-context" rows="3">Built as a lightweight 1 KB script with EU-hosted data processing, public pricing, and API docs for developers.</textarea>
-              </div>
-              <div class="editor-head">
-                <span class="section-subhead" style="margin:0;">Core pages</span>
-                <button type="button" class="text-btn" id="btn-add-core-link">+ Add row</button>
-              </div>
-              <div id="llms-core-links" class="links-list"></div>
-              <div class="editor-head">
-                <span class="section-subhead" style="margin:0;">Optional pages</span>
-                <button type="button" class="text-btn" id="btn-add-opt-link">+ Add row</button>
-              </div>
-              <div id="llms-opt-links" class="links-list"></div>
-            </div>
-          </div>
-
-          <div class="pane pane-right">
-            <div class="pane-label-bar">
-              <span>Generated Index</span>
-              <span class="muted-meta">/llms.txt</span>
-            </div>
-            <div class="pane-body pane-code">
-              <pre id="llms-output" class="code-output"></pre>
-              <div class="inline-note">
-                <strong>Expectation check:</strong> Google states <code>/llms.txt</code> is not required for AI Overviews, and major consumer answer engines do not treat it as a ranking signal. Its real audience today is <strong>coding agents &amp; developer docs</strong>.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 4: JSON-LD SCHEMA -->
-    <section id="panel-schema" class="tool-panel" role="tabpanel" aria-labelledby="tab-schema">
-      <div class="studio-frame">
-        <div class="frame-toolbar">
-          <div class="frame-title-group">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="frame-filename">schema.html</span>
-          </div>
-          <div class="view-actions">
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-schema">Copy</button>
-            <button type="button" class="btn btn-primary btn-sm" id="btn-download-schema">Download .html</button>
-          </div>
-        </div>
-
-        <div class="split-pane">
-          <div class="pane pane-left">
-            <div class="pane-label-bar">
-              <span>Entity Type</span>
-              <div class="seg-group">
-                <button type="button" class="preset-btn active" id="schema-type-faq" data-stype="faq">FAQPage</button>
-                <button type="button" class="preset-btn" id="schema-type-org" data-stype="org">Organization</button>
-                <button type="button" class="preset-btn" id="schema-type-app" data-stype="app">SoftwareApplication</button>
-              </div>
-            </div>
-            <div class="pane-body">
-              <div id="schema-form-area"></div>
-            </div>
-          </div>
-
-          <div class="pane pane-right">
-            <div class="pane-label-bar">
-              <span>Structured Data Output</span>
-              <span class="muted-meta">application/ld+json</span>
-            </div>
-            <div class="pane-body pane-code">
-              <pre id="schema-output" class="code-output"></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- FLAGSHIP v3.0 SHOWCASE -->
-    <section id="inside" class="showcase-band">
-      <div class="showcase-head">
-        <div>
-          <div class="showcase-kicker">Inside the Paid Operating System &middot; v3.0</div>
-          <h2 class="showcase-title">A complete local studio, not a folder of prompts.</h2>
-          <p class="showcase-sub">Unzip 31 production files (incl. full offline Studio dashboard): a zero-dependency Node CLI auditor, interactive white-label PDF report studio, 2 n8n workflows, deployable code snippets, and an agency monetization kit.</p>
-        </div>
-        <a href="product-demo.html?v=5" class="btn btn-secondary btn-sm" id="btn-explore-28">Launch Live Studio Demo &rarr;</a>
-      </div>
-
-      <div class="spotlight-grid">
-        <article class="spot-card">
-          <div class="spot-top">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="spot-label">cli/citepilot-audit.mjs &mdash; zero dependencies</span>
-          </div>
-          <div class="spot-body">
-            <pre class="term-pre"><span class="term-cmd">$ node cli/citepilot-audit.mjs https://acme.com --brand "Acme"</span>
-<span class="term-dim">Checking /robots.txt (13 AI crawlers) &amp; /llms.txt...</span>
-<span class="term-dim">Auditing 5 priority URLs (HTML + JSON-LD script tags)...</span>
-
-<span class="term-ok">&#10003; Done! Average AEO/GEO Score: 73/100</span>
-  JSON:   ./citepilot-report/report.json
-  CSV:    ./citepilot-report/audit-results.csv
-  Report: ./citepilot-report/client-report.html <span class="term-dim">(PDF-ready)</span></pre>
-            <div style="font-size:0.84rem;color:var(--ink-3);">Runs on Node 18+ with zero <code>npm install</code>. Add <code>--ai</code> with your own API key to generate grounded answer-first rewrites and FAQ schema automatically.</div>
-          </div>
-        </article>
-
-        <article class="spot-card">
-          <div class="spot-top">
-            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="spot-label">agency-dashboard/report-builder.html</span>
-          </div>
-          <div class="spot-body">
-            <div class="mini-report">
-              <div class="mr-top">
-                <div>
-                  <div class="mr-agency">Northstar Advisory &middot; AEO / GEO Audit</div>
-                  <div class="mr-client">Acme Cloud Systems</div>
-                </div>
-                <span class="mr-pdf">Export PDF</span>
-              </div>
-              <div class="mr-stats">
-                <div class="mr-kpi"><strong>78/100</strong><span>Overall Score</span></div>
-                <div class="mr-kpi"><strong>12</strong><span>Pages Audited</span></div>
-                <div class="mr-kpi"><strong>HTTP 200</strong><span>/llms.txt</span></div>
-              </div>
               <div>
-                <div class="mr-row"><span>AI Search Bots (OAI / Claude / Perplexity)</span><span class="mr-pill">PASS</span></div>
-                <div class="mr-row"><span>Answer-First Introductions (7/12 pages)</span><span class="mr-pill warn">WARN</span></div>
-                <div class="mr-row"><span>Validated JSON-LD Script Markup</span><span class="mr-pill">PASS</span></div>
+                <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--ink-3);margin-bottom:8px;">Top 3 Detected Blockers</div>
+                <div class="block-list" id="rx-blockers"></div>
+              </div>
+
+              <div class="fix-card">
+                <div class="fix-card-head">
+                  <strong id="rx-fix-label">Free Copy-Paste Fix #1</strong>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-copy-rx-fix">Copy Fix</button>
+                </div>
+                <pre class="fix-pre" id="rx-fix-code"></pre>
+              </div>
+
+              <div class="locked-strip">
+                <span><strong>Fixes #2 &amp; #3 + batch site CLI + PDF report</strong> included in CitePilot v4.0</span>
+                <a href="#pricing" class="btn btn-dark btn-sm">Unlock Full OS &rarr;</a>
               </div>
             </div>
-            <div style="font-size:0.84rem;color:var(--ink-3);">Import CLI <code>report.json</code>, customize agency branding &amp; accent color, and export clean client-ready PDF deliverables in seconds.</div>
           </div>
-        </article>
-      </div>
-
-      <div class="module-strip">
-        <div class="mod-tile">
-          <div class="mod-tile-tag">Portal</div>
-          <div class="mod-tile-name">Visual START-HERE.html</div>
-          <div class="mod-tile-desc">Clean buyer onboarding portal with 3 quick-start paths and clickable links to all 31 files.</div>
-        </div>
-        <div class="mod-tile">
-          <div class="mod-tile-tag">Automation</div>
-          <div class="mod-tile-name">2 Verified n8n Workflows</div>
-          <div class="mod-tile-desc">9-node Google Sheets batch auditor + weekly bot-regression monitor for AI search crawlers.</div>
-        </div>
-        <div class="mod-tile">
-          <div class="mod-tile-tag">Production Code</div>
-          <div class="mod-tile-name">Next.js, WP &amp; Cloudflare</div>
-          <div class="mod-tile-desc">Ready-to-paste JSON-LD components, WordPress schema hook, Worker headers &amp; GA4/GSC regexes.</div>
-        </div>
-        <div class="mod-tile">
-          <div class="mod-tile-tag">Coding Agent</div>
-          <div class="mod-tile-name">Drop-In SKILL.md</div>
-          <div class="mod-tile-desc">Works directly inside Antigravity, Claude Code, or Cursor to audit repos and generate fixes.</div>
-        </div>
-        <div class="mod-tile">
-          <div class="mod-tile-tag">Monetization</div>
-          <div class="mod-tile-name">Agency Sales &amp; Pricing Kit</div>
-          <div class="mod-tile-desc">3 service tiers ($497 / $1,500 / $2,000/mo), 15-min discovery script &amp; PDF handoff emails.</div>
-        </div>
-        <div class="mod-tile">
-          <div class="mod-tile-tag">Tracking</div>
-          <div class="mod-tile-name">25-Prompt Tracker &amp; 50-Pt Audit</div>
-          <div class="mod-tile-desc">Monthly visibility CSV across ChatGPT, Perplexity, Gemini, Claude &amp; AI Overviews + 4 prompts.</div>
         </div>
       </div>
     </section>
 
-    <!-- AUTOMATION KIT / COMPARISON -->
-    <section id="kit" class="kit-band">
-      <div class="kit-top">
-        <div>
-          <h2 class="kit-title">Scale from one page to an entire site.</h2>
-          <p class="kit-desc">Skip $250&ndash;$500/mo SaaS dashboards. Own the complete v3.0 Operating System&mdash;CLI auditor, white-label PDF studio, 2 n8n workflows, production code snippets, and agency sales kit&mdash;one time.</p>
+    <!-- REAL VERIFIED 8-SITE BENCHMARK PROOF -->
+    <section class="band band-subtle" id="benchmark">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Verified Live Data &middot; Zero Fake Testimonials</span>
+          <h2 class="section-title">We audited 8 iconic websites. Here is what our CLI actually found.</h2>
+          <p class="section-sub">Run live on <strong>December 26, 2026 (15:08 UTC)</strong> using CitePilot&rsquo;s zero-dependency Node CLI against real public homepages &mdash; even billion-dollar companies leave obvious AI-search gaps open.</p>
         </div>
-        <div class="kit-cta-box">
-          <div class="price-line">
-            <span class="price-now">$39</span>
-            <span class="price-old">$69</span>
-            <span class="price-term">v3.0 launch</span>
-          </div>
-          <a href="#checkout" class="btn btn-primary btn-block" id="btn-checkout" target="_blank" rel="noopener noreferrer">Download v3.0 OS (31 Files)</a>
-          <p class="buy-meta">Commercial license included &middot; Instant ZIP delivery</p>
-        </div>
-      </div>
 
-      <div class="compare-wrap">
-        <table class="compare-table">
-          <thead>
-            <tr>
-              <th>Capability</th>
-              <th>Free Workbench</th>
-              <th class="col-highlight">v3.0 OS ($39 once)</th>
-              <th>Typical AI SaaS ($250+/mo)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Browser scorer, bot presets, llms.txt &amp; JSON-LD</td>
-              <td>Single page</td>
-              <td class="col-highlight">Batch via Node CLI + Sheets</td>
-              <td>Dashboard alerts only</td>
-            </tr>
-            <tr>
-              <td>White-label PDF client report studio</td>
-              <td>&mdash;</td>
-              <td class="col-highlight">Included + live JSON import</td>
-              <td>$500+/mo agency tier</td>
-            </tr>
-            <tr>
-              <td>Automated HTML parsing &amp; answer-first rewrites</td>
-              <td>Manual paste</td>
-              <td class="col-highlight">2 n8n workflows + SKILL.md + CLI</td>
-              <td>Usually not included</td>
-            </tr>
-            <tr>
-              <td>Next.js / WordPress / Cloudflare / GA4 snippets</td>
-              <td>&mdash;</td>
-              <td class="col-highlight">Included (copy-paste ready)</td>
-              <td>Docs only</td>
-            </tr>
-            <tr>
-              <td>Agency proposals, scripts &amp; 25-prompt tracker</td>
-              <td>&mdash;</td>
-              <td class="col-highlight">Included (resell for $497&ndash;$2k)</td>
-              <td>Locked inside platform</td>
-            </tr>
-            <tr>
-              <td>Running cost per 100 audited pages</td>
-              <td>$0</td>
-              <td class="col-highlight">~$0.10&ndash;$0.35 (your API key)</td>
-              <td>$250&ndash;$500/mo recurring</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="bench-kpis">
+          <div class="b-kpi"><strong>74 / 100</strong><span>Average homepage score</span></div>
+          <div class="b-kpi"><strong>2 of 8</strong><span>Missing JSON-LD schema</span></div>
+          <div class="b-kpi"><strong>5 of 8</strong><span>Zero question-style headings</span></div>
+          <div class="b-kpi"><strong>8 of 8</strong><span>No HTML comparison table</span></div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Public Homepage</th>
+                  <th>Readiness Score</th>
+                  <th>Words</th>
+                  <th>JSON-LD Schema</th>
+                  <th>Question H2s</th>
+                  <th>#1 Real Gap Found</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <p class="bench-note">Transparent methodology: automated static HTML check of each root homepage only (product/pricing subpages may score differently). Technical readiness improves extractability; no tool guarantees AI citations.</p>
       </div>
     </section>
 
-    <!-- FAQ -->
-    <section id="faq" class="faq-band">
-      <h2 class="kit-title" style="margin-bottom: 18px;">Common questions</h2>
-      <div class="faq-list">
-        <details class="faq-row" open>
-          <summary>Does CitePilot upload or store my content?</summary>
-          <p>No. Every free tab runs 100% client-side in your browser using plain JavaScript. Nothing you type or paste leaves your device.</p>
-        </details>
-        <details class="faq-row">
-          <summary>Does this guarantee #1 citations in ChatGPT or AI Overviews?</summary>
-          <p>No honest tool can guarantee AI citations. CitePilot focuses strictly on verified mechanics: search crawler access, answer-first structure, factual density, schema accuracy, and monthly prompt testing.</p>
-        </details>
-        <details class="faq-row">
-          <summary>Do I need paid n8n or npm packages to run v3.0?</summary>
-          <p>No. The Node.js CLI auditor has <strong>zero dependencies</strong> (works on Node 18+ out of the box), the Report Studio opens straight in your browser, and n8n can be self-hosted free locally.</p>
-        </details>
-        <details class="faq-row">
-          <summary>Can agencies use v3.0 for paying clients?</summary>
-          <p>Yes. The single-seat commercial license covers unlimited personal websites and paying client audit deliverables (including the white-label PDF reports). Redistributing the raw kit files is prohibited.</p>
-        </details>
+    <!-- FREE 4-TOOL UTILITY WORKBENCH -->
+    <section class="band" id="tools">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">100% Free &middot; No Login</span>
+          <h2 class="section-title">Free utilities you can deploy in 5 minutes</h2>
+          <p class="section-sub">Generate verified late-2026 AI crawler policies, coding-agent <code>/llms.txt</code> files, and clean JSON-LD markup straight in your browser.</p>
+        </div>
+
+        <div style="text-align:center;">
+          <div class="tab-bar" role="tablist">
+            <button type="button" class="tab-btn active" data-tool="robots">AI robots.txt Generator</button>
+            <button type="button" class="tab-btn" data-tool="llms">/llms.txt Builder</button>
+            <button type="button" class="tab-btn" data-tool="schema">JSON-LD Generator</button>
+            <button type="button" class="tab-btn" data-tool="checklist">Quick 6-Check List</button>
+          </div>
+        </div>
+
+        <div class="tool-card">
+          <!-- robots.txt -->
+          <div class="tool-panel active" id="tp-robots">
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
+                <button type="button" class="pill-btn active" data-rpreset="citation">Citation-First</button>
+                <button type="button" class="pill-btn" data-rpreset="allow">Allow All</button>
+                <button type="button" class="pill-btn" data-rpreset="search">Search Only</button>
+              </div>
+              <div id="free-bot-list" style="display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto;"></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">Generated <code>robots.txt</code></strong>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-sm" id="btn-copy-rtxt">Copy</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-dl-rtxt">Download</button>
+                </div>
+              </div>
+              <pre class="code-out" id="free-rtxt-out"></pre>
+              <p style="font-size:12px;color:var(--ink-3);">Heads-up: Cloudflare Bot Fight Mode &amp; WAF rules can block AI crawlers <em>before</em> <code>robots.txt</code> is ever read.</p>
+            </div>
+          </div>
+
+          <!-- llms.txt -->
+          <div class="tool-panel" id="tp-llms">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div class="field"><label for="l-name">Site / Brand Name</label><input class="input" id="l-name" value="Acme Cloud" /></div>
+              <div class="field"><label for="l-url">Homepage URL</label><input class="input" id="l-url" value="https://acmecloud.io" /></div>
+              <div class="field"><label for="l-sum">One-Line Summary</label><textarea class="textarea" id="l-sum" style="min-height:90px;">Automated SOC 2 compliance evidence for B2B SaaS teams starting at $149/month.</textarea></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">Generated <code>/llms.txt</code></strong>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-llms">Copy</button>
+              </div>
+              <pre class="code-out" id="free-llms-out"></pre>
+              <p style="font-size:12px;color:var(--ink-3);"><strong>Honest note:</strong> Google states <code>/llms.txt</code> is not required for AI Overviews. Its real audience today is <strong>coding agents &amp; developer docs</strong>.</p>
+            </div>
+          </div>
+
+          <!-- JSON-LD -->
+          <div class="tool-panel" id="tp-schema">
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="pill-btn active" data-spreset="org">Organization</button>
+                <button type="button" class="pill-btn" data-spreset="faq">FAQPage</button>
+                <button type="button" class="pill-btn" data-spreset="app">SoftwareApplication</button>
+              </div>
+              <div class="field"><label for="s-name">Name / Question</label><input class="input" id="s-name" value="Acme Cloud" /></div>
+              <div class="field"><label for="s-url">URL or Price</label><input class="input" id="s-url" value="https://acmecloud.io" /></div>
+              <div class="field"><label for="s-desc">Description / Answer</label><textarea class="textarea" id="s-desc" style="min-height:95px;">Automated SOC 2 evidence collection for SaaS teams starting at $149/month.</textarea></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13px;">Paste inside <code>&lt;head&gt;</code></strong>
+                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-schema">Copy Tag</button>
+              </div>
+              <pre class="code-out" id="free-schema-out"></pre>
+            </div>
+          </div>
+
+          <!-- Checklist -->
+          <div class="tool-panel" id="tp-checklist">
+            <div style="grid-column:1 / -1;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;">
+              <div class="feat-card"><span class="feat-tag">01 &middot; Access</span><h3>Allow Search Bots in WAF</h3><p>Check Cloudflare / CDN logs so <code>OAI-SearchBot</code>, <code>Claude-SearchBot</code>, and <code>PerplexityBot</code> return HTTP 200.</p></div>
+              <div class="feat-card"><span class="feat-tag">02 &middot; Structure</span><h3>One Clear H1 + Direct Intro</h3><p>State who it&rsquo;s for, what it does, and pricing/range in the first 2 sentences &mdash; cut vague buzzwords.</p></div>
+              <div class="feat-card"><span class="feat-tag">03 &middot; Schema</span><h3>Valid JSON-LD Markup</h3><p>Add <code>Organization</code>, <code>LocalBusiness</code>, <code>SoftwareApplication</code>, or <code>FAQPage</code> matching visible text.</p></div>
+              <div class="feat-card"><span class="feat-tag">04 &middot; Extractability</span><h3>Tables &amp; Question Headings</h3><p>Notice 8/8 benchmarked sites missed HTML tables and 5/8 missed question H2s &mdash; easy low-hanging wins.</p></div>
+              <div class="feat-card"><span class="feat-tag">05 &middot; Trust</span><h3>Freshness &amp; Honest Trade-Offs</h3><p>Include a visible &ldquo;Last updated&rdquo; date plus honest &ldquo;Best for / Not ideal for&rdquo; guidance.</p></div>
+              <div class="feat-card"><span class="feat-tag">06 &middot; Off-Site</span><h3>Third-Party Mentions</h3><p>AI engines heavily cite Reddit, reviews, directories, and comparison posts &mdash; technical fixes come first.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSIDE CITEPILOT STUDIO V4.0 -->
+    <section class="band band-subtle" id="demo">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Own It Once &middot; Zero Monthly Fees</span>
+          <h2 class="section-title">Everything inside CitePilot Studio v4.0</h2>
+          <p class="section-sub">A real offline dashboard + zero-dependency CLI + copy-paste snippets + fixes you can run for your own site or paying clients.</p>
+        </div>
+        <div class="showcase-grid" style="margin-bottom:28px;">
+          <div class="feat-card"><span class="feat-tag">Dashboard</span><h3>7-Workspace Offline Studio</h3><p>Overview KPIs, 6-pillar bar chart, 13-bot donut, Audit Lab, Before/After sandbox, and saved local history.</p></div>
+          <div class="feat-card"><span class="feat-tag">Fix Engine</span><h3>Before &rarr; After Rewrites + JSON-LD</h3><p>Side-by-side proven transformations (+58 pt avg lift) paired with ready-to-paste structured data markup.</p></div>
+          <div class="feat-card"><span class="feat-tag">Batch CLI</span><h3>Zero-Dependency Node Auditor</h3><p>Run <code>node cli/citepilot-audit.mjs</code> on any URL list with zero npm installs. Exports JSON, CSV, and HTML reports.</p></div>
+          <div class="feat-card"><span class="feat-tag">Tracking</span><h3>25-Prompt AI Visibility Tracker</h3><p>Baseline buyer prompts across ChatGPT, Perplexity, Gemini, and Google AI Overviews with live SOV % &amp; CSV export.</p></div>
+          <div class="feat-card"><span class="feat-tag">Snippets</span><h3>Next.js, WordPress &amp; Cloudflare</h3><p>Drop-in schema components, WP hooks, Cloudflare header rules, and GA4/GSC AI-referral regex queries.</p></div>
+          <div class="feat-card"><span class="feat-tag">Agency Bundle</span><h3>White-Label PDF + 2 n8n Flows</h3><p>Branded pure-white PDF reports, automated Google Sheets &amp; bot-monitor workflows, and closing scripts.</p></div>
+        </div>
+        <div style="text-align:center;">
+          <a href="product-demo.html?v=6" class="btn btn-dark btn-lg">Launch Interactive Studio v4.0 Demo &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TWO-TIER PRICING + 14-DAY REFUND -->
+    <section class="band" id="pricing">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Simple One-Time Pricing</span>
+          <h2 class="section-title">Skip $81&ndash;$500/month SaaS dashboards.</h2>
+          <p class="section-sub">Own CitePilot permanently. Run unlimited audits locally using zero-dependency code &mdash; optionally plug in your own API key (~$0.10&ndash;$0.35 per 100 pages).</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- CORE $39 -->
+          <div class="price-card featured">
+            <span class="pop-tag">Most Popular &middot; Launch Price</span>
+            <div class="price-tier">CitePilot Core OS &middot; 25 Files</div>
+            <div class="price-row">
+              <span class="price-big">$39</span>
+              <span class="price-old">$69</span>
+              <span class="price-term">one-time</span>
+            </div>
+            <p class="price-desc">Best for founders, marketers, bloggers, stores, and developers fixing their own websites.</p>
+            <ul class="check-ul">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Full <strong>CitePilot Studio v4.0</strong> offline dashboard</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg><strong>Zero-dep Node CLI auditor</strong> (JSON, CSV, HTML export)</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Before/After rewrite studio + 4 grounded system prompts</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Next.js, WordPress, Cloudflare snippets + GA4 regexes</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>50-point audit checklist, 25-prompt tracker &amp; 2026 playbook</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Verified 8-site public benchmark report included</li>
+            </ul>
+            <a href="#checkout-core" class="btn btn-primary btn-lg btn-block" id="btn-buy-core">Get Core OS &mdash; $39</a>
+          </div>
+
+          <!-- AGENCY $99 -->
+          <div class="price-card">
+            <div class="price-tier">Agency &amp; Consultant Bundle &middot; 32 Files</div>
+            <div class="price-row">
+              <span class="price-big">$99</span>
+              <span class="price-term">one-time &middot; commercial license</span>
+            </div>
+            <p class="price-desc">Sell $497&ndash;$1,500 AI-search audits to clients with branded PDFs, automation, and closing scripts.</p>
+            <ul class="check-ul">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg><strong>Everything in CitePilot Core OS (25 files)</strong></li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg><strong>White-Label PDF Client Report Studio</strong> (logo &amp; palettes)</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg><strong>2 verified n8n workflows</strong> (batch auditor + weekly bot alert)</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Proposal &amp; pricing tiers ($497 / $1,500 / monthly retainer)</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg>Discovery call script &amp; executive summary email template</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m20 6-11 11-5-5"/></svg><strong>5-seat Commercial License</strong> for unlimited client work</li>
+            </ul>
+            <a href="#checkout-agency" class="btn btn-dark btn-lg btn-block" id="btn-buy-agency">Get Agency Bundle &mdash; $99</a>
+          </div>
+        </div>
+
+        <div class="guarantee-bar">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2" style="flex-shrink:0;"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <div><strong>14-Day Risk-Free Refund Guarantee.</strong> Try CitePilot Studio, run the CLI on your real sites, and test the fixes. If it doesn&rsquo;t save you hours or surface real gaps, email within 14 days for a full refund &mdash; no hoops.</div>
+        </div>
+
+        <!-- COST COMPARISON -->
+        <div class="table-card" style="max-width:920px;margin:0 auto;">
+          <div class="table-scroll">
+            <table class="data-table" style="min-width:560px;">
+              <thead>
+                <tr><th>Tool / Platform</th><th>Price</th><th>Billing</th><th>Local Ownership</th></tr>
+              </thead>
+              <tbody>
+                <tr style="background:#ecfdf5;"><td><strong>CitePilot Core OS v4.0</strong></td><td><strong>$39 launch</strong></td><td>One-time</td><td><strong>Yes (100% yours)</strong></td></tr>
+                <tr><td><strong>CitePilot Agency Bundle</strong></td><td><strong>$99</strong></td><td>One-time</td><td><strong>Yes + Client License</strong></td></tr>
+                <tr><td>Peec AI</td><td>$81&ndash;$421 / mo</td><td>Recurring</td><td>No</td></tr>
+                <tr><td>Ahrefs</td><td>$108&ndash;$374 / mo</td><td>Recurring</td><td>No</td></tr>
+                <tr><td>Semrush</td><td>$165&ndash;$248 / mo</td><td>Recurring</td><td>No</td></tr>
+                <tr><td>Scrunch</td><td>$250&ndash;$500 / mo</td><td>Recurring</td><td>No</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HONESTY BOX & FAQ -->
+    <section class="band band-subtle" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Radical Honesty</span>
+          <h2 class="section-title">What CitePilot does &mdash; and won&rsquo;t promise</h2>
+        </div>
+
+        <div class="honesty-grid">
+          <div class="honest-card" style="border-color:var(--emerald-border);background:#fafffd;">
+            <h3 style="color:var(--emerald);">What it genuinely fixes</h3>
+            <ul>
+              <li>Finds silent crawler blockers (<code>robots.txt</code> &amp; Cloudflare/WAF reminders)</li>
+              <li>Flags missing or invalid <code>application/ld+json</code> schema markup</li>
+              <li>Turns vague marketing fluff into clear, quotable answer-first copy</li>
+              <li>Gives you a clean 25-prompt tracker &amp; executive client PDF report</li>
+              <li>Replaces expensive monthly checklists with reusable local tools</li>
+            </ul>
+          </div>
+          <div class="honest-card">
+            <h3 style="color:var(--ink);">What no honest tool can guarantee</h3>
+            <ul>
+              <li>Guaranteed #1 citations in ChatGPT, Perplexity, or Google AI Overviews</li>
+              <li>Overnight traffic spikes (AI outputs fluctuate run-to-run)</li>
+              <li>Replacing off-site authority (Reddit, reviews, directories still matter!)</li>
+              <li>Magic results from <code>/llms.txt</code> (mainly used by coding agents &amp; docs)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq" open>
+            <summary>Who is CitePilot built for?</summary>
+            <p>Anyone with a website: B2B SaaS founders, local service businesses, e-commerce stores, bloggers, developers, and freelance SEOs / agencies delivering client audits. The instant audit and Studio work right in your browser with no coding required.</p>
+          </details>
+          <details class="faq">
+            <summary>Do I need to pay for OpenAI, Claude, or n8n subscriptions?</summary>
+            <p>No. CitePilot Studio, the free web tools, and the core Node.js CLI run at <strong>$0 extra cost</strong>. Only optional bulk AI rewrite flags (<code>--ai</code>) and n8n LLM nodes use your own API key (~$0.10&ndash;$0.35 per 100 pages).</p>
+          </details>
+          <details class="faq">
+            <summary>How is checkout &amp; file delivery handled?</summary>
+            <p>Checkout runs securely via <strong>Dodo Payments</strong> (Merchant of Record handling global VAT/taxes). Immediately after payment you receive your downloadable ZIP (<code>citepilot-core-v4.0.zip</code> or <code>citepilot-agency-v4.0.zip</code>).</p>
+          </details>
+          <details class="faq">
+            <summary>What is the difference between Core ($39) and Agency ($99)?</summary>
+            <p><strong>Core ($39)</strong> gives you the full offline Studio, CLI auditor, Before/After fixes, 4 prompts, Next.js/WP/Cloudflare snippets, 50-point checklist, and 25-prompt tracker for your own sites. <strong>Agency ($99)</strong> adds the White-Label PDF Client Report Studio, 2 verified n8n workflows, proposal pricing tiers, discovery/email scripts, and a 5-seat commercial license for paying client work.</p>
+          </details>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="footer">
     <div class="footer-inner">
-      <span><strong>CitePilot</strong> &mdash; AEO &amp; GEO Operating System v3.0</span>
-      <span class="muted-meta">Always validate robots.txt and JSON-LD changes before deploying.</span>
+      <span><strong>CitePilot v4.0</strong> &mdash; AI Search Diagnostic &amp; Fix Studio</span>
+      <span>100% browser-side privacy &middot; 14-day refund guarantee &middot; Late-2026 standards</span>
     </div>
   </footer>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=4"></script>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

@@ -1,573 +1,301 @@
 /* =====================================================================
-   CONFIG: Swap this ONE line with your live Gumroad or Dodo Payments URL
+   DODO PAYMENTS CHECKOUT CONFIG — Paste your 2 public Payment Links here
+   (Never paste secret API keys in frontend JavaScript!)
    ===================================================================== */
-const CHECKOUT_URL = 'https://checkout.dodopayments.com/buy/YOUR-PRODUCT-ID';
+const CHECKOUT_CORE_URL = 'https://checkout.dodopayments.com/buy/YOUR-CORE-PRODUCT-ID';
+const CHECKOUT_AGENCY_URL = 'https://checkout.dodopayments.com/buy/YOUR-AGENCY-PRODUCT-ID';
 
-let toastTimer = null;
-function showToast(msg) {
-  const el = document.getElementById('toast');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-}
-
-function copyText(text, label = 'Copied to clipboard') {
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
-  } else {
-    fallbackCopy(text, label);
+(function () {
+  /* ---------- Utilities ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
   }
-}
-
-function fallbackCopy(text, label) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed';
-  ta.style.left = '-9999px';
-  document.body.appendChild(ta);
-  ta.select();
-  try { document.execCommand('copy'); showToast(label); } catch { showToast('Press Ctrl/Cmd+C to copy'); }
-  document.body.removeChild(ta);
-}
-
-function downloadFile(filename, content, mimeType) {
-  const blob = new Blob([content], { type: mimeType });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
-/* Wire checkout placeholder guard */
-const checkoutBtn = document.getElementById('btn-checkout');
-if (checkoutBtn) {
-  checkoutBtn.href = CHECKOUT_URL;
-  if (CHECKOUT_URL.includes('YOUR-PRODUCT-ID') || CHECKOUT_URL.includes('YOUR-USERNAME')) {
-    checkoutBtn.addEventListener('click', (e) => {
-      e.preventDefault();
-      showToast('Dodo Payments checkout coming soon — paste your Payment Link in app.js');
-    });
+  function copy(text, label = 'Copied to clipboard') {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(() => toast(label)).catch(() => fallbackCopy(text, label));
+    } else fallbackCopy(text, label);
   }
-}
-
-/* ---------- Tabs ---------- */
-document.querySelectorAll('.tab-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const target = btn.dataset.tab;
-    document.querySelectorAll('.tab-btn').forEach((b) => {
-      const isActive = b === btn;
-      b.classList.toggle('active', isActive);
-      b.setAttribute('aria-selected', String(isActive));
-    });
-    document.querySelectorAll('.tool-panel').forEach((p) => {
-      p.classList.toggle('active', p.id === `panel-${target}`);
-    });
-  });
-});
-
-/* ---------- TAB 1: AEO/GEO Content Scorer ---------- */
-const WEAK_GEO = {
-  title: 'The Ultimate Solution for Modern Business Growth',
-  body: `In today's fast-paced digital landscape, businesses everywhere are looking for powerful, seamless, revolutionary ways to stay ahead of the competition and unlock their full potential. Our best-in-class platform provides innovative solutions tailored to your unique needs so you can achieve amazing results effortlessly. We combine cutting-edge technology with exceptional expertise to empower modern teams to transform workflows and drive growth across every channel imaginable. Whether you are a startup or an enterprise, our comprehensive suite delivers unmatched value and incredible performance every single day. Contact us today to learn more about how we can help your team succeed and reach the next level.`
-};
-
-const STRONG_GEO = {
-  title: 'How Much Does Web Analytics Cost for a Small SaaS in 2026?',
-  body: `Lightweight privacy-first web analytics for a small SaaS (10k–100k monthly pageviews) typically costs between $9 and $29 per month in 2026. Compared with enterprise suites charging $150+/month, flat-tier tools cover core traffic, referrers, and conversion goals without requiring cookie banners.
-
-## What should you compare before switching?
-Check three verifiable limits: monthly event cap, EU/US data residency, and raw CSV/API export access.
-
-- Starter tier: $9/month for up to 10,000 events
-- Growth tier: $19/month for up to 100,000 events
-- Script size: under 1 KB gzipped
-
-## Who is this NOT ideal for?
-Teams needing deep multi-touch ad attribution, session replays, or enterprise warehouse sync should stay on full product-analytics suites.
-
-## How fast is setup?
-1. Paste one script tag inside <head>.
-2. Verify live visits within 60 seconds.
-3. Import historical CSV stats if migrating from an older tool.`
-};
-
-const FLUFF_WORDS = [
-  'fast-paced digital landscape',
-  'in today\'s world',
-  'best-in-class',
-  'seamless',
-  'revolutionary',
-  'cutting-edge',
-  'unmatched value',
-  'game-changer',
-  'unlock their full potential',
-  'amazing results',
-  'next level',
-  'effortlessly'
-];
-
-function evaluateGeo(title, body) {
-  let score = 0;
-  const fixes = [];
-  const cleanBody = body.trim();
-  const lower = `${title}\n${cleanBody}`.toLowerCase();
-  const words = cleanBody ? cleanBody.split(/\s+/).length : 0;
-  const paragraphs = cleanBody.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
-  const firstPara = paragraphs[0] || '';
-  const firstWords = firstPara ? firstPara.split(/\s+/).length : 0;
-
-  // 1. Answer-first opening (20 pts)
-  const hasFluffOpen = FLUFF_WORDS.some((f) => firstPara.toLowerCase().includes(f));
-  let openPts = 0;
-  let openStatus = 'bad';
-  if (!hasFluffOpen && firstWords >= 22 && firstWords <= 80 && /\d|\$|%|is|are|costs?|helps?|means?/i.test(firstPara)) {
-    openPts = 20; openStatus = 'good';
-  } else if (!hasFluffOpen && firstWords >= 15) {
-    openPts = 11; openStatus = 'warn';
-    fixes.push({ level: 'warn', text: `Opening block is ${firstWords} words—tighten into a 40–60 word direct answer immediately under H1.` });
-  } else {
-    openPts = hasFluffOpen ? 2 : 5;
-    fixes.push({ level: 'bad', text: 'Replace vague fluff intro with a crisp 40–60 word direct answer stating concrete facts first.' });
+  function fallbackCopy(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(label); } catch { toast('Press Ctrl/Cmd+C to copy'); }
+    document.body.removeChild(ta);
   }
-  score += openPts;
-
-  // 2. Question / structured headings (20 pts)
-  const h2Matches = cleanBody.match(/^#{2,3}\s+.+$/gm) || [];
-  const qHeadings = h2Matches.filter((h) => h.includes('?')).length;
-  let headStatus = 'bad';
-  let headPts = 0;
-  if (h2Matches.length >= 2 && qHeadings >= 1) { headPts = 20; headStatus = 'good'; }
-  else if (h2Matches.length >= 1) {
-    headPts = 10; headStatus = 'warn';
-    fixes.push({ level: 'warn', text: 'Add 2+ H2/H3 headings phrased as real buyer questions (ending in "?") for AEO extraction.' });
-  } else {
-    fixes.push({ level: 'bad', text: 'No Markdown H2/H3 headings detected. Break content into scannable question headings.' });
+  function download(name, content, mime) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type: mime }));
+    a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
   }
-  score += headPts;
-
-  // 3. Fact & number density (20 pts)
-  const numHits = (cleanBody.match(/\b\d+(?:[.,]\d+)?%?\b|\$\d+/g) || []).length;
-  let factStatus = 'bad';
-  let factPts = 0;
-  if (numHits >= 4) { factPts = 20; factStatus = 'good'; }
-  else if (numHits >= 2) {
-    factPts = 12; factStatus = 'warn';
-    fixes.push({ level: 'warn', text: `Only ${numHits} numbers/specs found. Add pricing, timelines, limits, or dated test data for GEO citation value.` });
-  } else {
-    fixes.push({ level: 'bad', text: 'Very low fact density (0–1 concrete numbers). LLMs cite verifiable prices, specs, and thresholds—not adjectives.' });
-  }
-  score += factPts;
-
-  // 4. Lists / Tables extractability (15 pts)
-  const hasList = /(^|\n)\s*([-*]|\d+\.)\s+/m.test(cleanBody);
-  const hasTable = /\|.+\|\n\|[\s:-]+\|/m.test(cleanBody);
-  let structStatus = 'bad';
-  let structPts = 0;
-  if (hasList && hasTable) { structPts = 15; structStatus = 'good'; }
-  else if (hasList || hasTable) {
-    structPts = 11; structStatus = 'good';
-  } else {
-    fixes.push({ level: 'warn', text: 'Add a bullet list, numbered steps, or comparison table so snippets and AI answers can extract facts cleanly.' });
-  }
-  score += structPts;
-
-  // 5. Fluff / hype penalty vs balance (15 pts)
-  const fluffHits = FLUFF_WORDS.filter((f) => lower.includes(f));
-  const hasTradeoff = /(not ideal|best for|who this is not|compared with|limitation|trade-off|unlike|instead of)/i.test(lower);
-  let balPts = 15 - Math.min(12, fluffHits.length * 4);
-  if (!hasTradeoff) {
-    balPts = Math.max(0, balPts - 4);
-    fixes.push({ level: 'warn', text: 'Add a balanced trade-off ("Best for…" / "Not ideal if…"). Neutral reference text earns more trust and citations.' });
-  }
-  if (fluffHits.length > 0) {
-    fixes.push({ level: 'bad', text: `Remove empty marketing fluff: ${fluffHits.slice(0, 4).map((f) => `"${f}"`).join(', ')}.` });
-  }
-  const balStatus = balPts >= 12 ? 'good' : balPts >= 7 ? 'warn' : 'bad';
-  score += balPts;
-
-  // 6. Paragraph length & skim readability (10 pts)
-  const longParas = paragraphs.filter((p) => !p.startsWith('#') && !p.startsWith('-') && p.split(/\s+/).length > 75).length;
-  let readPts = 10;
-  let readStatus = 'good';
-  if (longParas >= 2) { readPts = 2; readStatus = 'bad'; fixes.push({ level: 'bad', text: `${longParas} dense wall-of-text paragraphs (>75w). Split into 1–3 crisp sentences.` }); }
-  else if (longParas === 1) { readPts = 6; readStatus = 'warn'; fixes.push({ level: 'warn', text: 'Split your longest paragraph (>75w) into 1–3 short sentences.' }); }
-  score += readPts;
-
-  score = Math.max(0, Math.min(100, Math.round(score)));
-  if (fixes.length === 0) {
-    fixes.push({ level: 'good', text: 'High citation readiness: direct answer opening, concrete numbers, clear structure, and balanced trade-offs.' });
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  return {
-    score,
-    verdict: score >= 80 ? 'Citation-Ready' : score >= 52 ? 'Needs Polish' : 'Low Extractability',
-    vClass: score >= 80 ? 'good' : score >= 52 ? 'warn' : 'bad',
-    metrics: [
-      { name: 'Answer-First Intro', val: `${firstWords}w`, status: openStatus, pts: openPts, max: 20 },
-      { name: 'Question Headings', val: `${qHeadings} of ${h2Matches.length} H2/H3`, status: headStatus, pts: headPts, max: 20 },
-      { name: 'Fact / Number Hits', val: `${numHits} concrete`, status: factStatus, pts: factPts, max: 20 },
-      { name: 'Lists / Tables', val: hasTable ? 'Table + List' : hasList ? 'List found' : 'None', status: structStatus, pts: structPts, max: 15 },
-      { name: 'Fluff / Balance', val: `${fluffHits.length} fluff · ${hasTradeoff ? 'Balanced' : 'One-sided'}`, status: balStatus, pts: balPts, max: 15 },
-      { name: 'Paragraph Density', val: `${words}w total`, status: readStatus, pts: readPts, max: 10 }
-    ],
-    fixes
-  };
-}
-
-function renderGeoScore() {
-  const res = evaluateGeo(document.getElementById('geo-title').value, document.getElementById('geo-body').value);
-  document.getElementById('geo-score-total').textContent = String(res.score);
-  const verdict = document.getElementById('geo-verdict');
-  verdict.textContent = res.verdict;
-  verdict.className = `verdict-tag ${res.vClass}`;
-
-  const ring = document.getElementById('geo-score-bar');
-  const circumference = 314.16;
-  const offset = circumference - (res.score / 100) * circumference;
-  ring.setAttribute('stroke-dashoffset', String(offset.toFixed(2)));
-  ring.style.stroke = res.vClass === 'good' ? 'var(--good)' : res.vClass === 'warn' ? 'var(--warn)' : 'var(--bad)';
-
-  document.getElementById('geo-metrics').innerHTML = res.metrics.map((m) => {
-    const pct = Math.max(0, Math.min(100, Math.round((m.pts / m.max) * 100)));
-    return `
-      <div class="pillar-item">
-        <div class="pillar-top">
-          <span class="metric-name">${m.name}</span>
-          <span class="pillar-pts ${m.status}">${m.pts}/${m.max}</span>
-        </div>
-        <div class="mini-track"><div class="mini-fill ${m.status}" style="width:${pct}%"></div></div>
-        <div class="metric-val">${m.val}</div>
-      </div>
-    `;
-  }).join('');
-  document.getElementById('geo-fixes').innerHTML = res.fixes.map((f) => `<li class="${f.level}">${f.text}</li>`).join('');
-}
-
-document.getElementById('geo-title').addEventListener('input', renderGeoScore);
-document.getElementById('geo-body').addEventListener('input', renderGeoScore);
-document.getElementById('btn-score-weak').addEventListener('click', () => {
-  document.getElementById('geo-title').value = WEAK_GEO.title;
-  document.getElementById('geo-body').value = WEAK_GEO.body;
-  renderGeoScore();
-});
-document.getElementById('btn-score-strong').addEventListener('click', () => {
-  document.getElementById('geo-title').value = STRONG_GEO.title;
-  document.getElementById('geo-body').value = STRONG_GEO.body;
-  renderGeoScore();
-});
-
-/* ---------- TAB 2: AI Crawler robots.txt Builder ---------- */
-const BOT_GROUPS = [
-  {
-    title: 'AI Search & Citation Crawlers (Recommended: Allow)',
-    bots: [
-      { id: 'Googlebot', desc: 'Google Search + AI Overviews & AI Mode', policy: 'allow' },
-      { id: 'OAI-SearchBot', desc: 'OpenAI ChatGPT Search index & citations', policy: 'allow' },
-      { id: 'Claude-SearchBot', desc: 'Anthropic AI search & citations', policy: 'allow' },
-      { id: 'PerplexityBot', desc: 'Perplexity citation index & retrieval', policy: 'allow' }
-    ]
-  },
-  {
-    title: 'Live User-Fetch Assistants',
-    bots: [
-      { id: 'ChatGPT-User', desc: 'OpenAI fetch when a user shares a link', policy: 'allow' },
-      { id: 'Claude-User', desc: 'Anthropic user fetch (honors robots.txt)', policy: 'allow' }
-    ]
-  },
-  {
-    title: 'Model Training Crawlers & Control Tokens',
-    bots: [
-      { id: 'GPTBot', desc: 'OpenAI potential training crawl', policy: 'disallow' },
-      { id: 'ClaudeBot', desc: 'Anthropic potential training crawl', policy: 'disallow' },
-      { id: 'Google-Extended', desc: 'Gemini training token (does not hurt Search)', policy: 'disallow' },
-      { id: 'Applebot-Extended', desc: 'Apple foundation training token', policy: 'disallow' },
-      { id: 'meta-externalagent', desc: 'Meta AI web crawler', policy: 'disallow' },
-      { id: 'CCBot', desc: 'Common Crawl dataset crawler', policy: 'disallow' },
-      { id: 'Bytespider', desc: 'ByteDance crawler', policy: 'disallow' }
-    ]
-  }
-];
-
-function renderBotControls() {
-  const container = document.getElementById('bots-container');
-  container.innerHTML = '';
-  BOT_GROUPS.forEach((group, gIdx) => {
-    const wrap = document.createElement('div');
-    const h = document.createElement('div');
-    h.className = 'bot-group-title';
-    h.textContent = group.title;
-    wrap.appendChild(h);
-
-    group.bots.forEach((bot, bIdx) => {
-      const row = document.createElement('div');
-      row.className = 'bot-row';
-      const info = document.createElement('div');
-      info.className = 'bot-info';
-      info.innerHTML = `<div class="bot-name">${bot.id}</div><div class="bot-desc">${bot.desc}</div>`;
-      const sel = document.createElement('select');
-      sel.className = 'bot-select';
-      sel.id = `bot-sel-${gIdx}-${bIdx}`;
-      sel.innerHTML = `<option value="allow"${bot.policy === 'allow' ? ' selected' : ''}>Allow</option><option value="disallow"${bot.policy === 'disallow' ? ' selected' : ''}>Disallow</option><option value="omit"${bot.policy === 'omit' ? ' selected' : ''}>Omit</option>`;
-      sel.addEventListener('change', () => { bot.policy = sel.value; renderRobotsOutput(); });
-      row.append(info, sel);
-      wrap.appendChild(row);
-    });
-    container.appendChild(wrap);
-  });
-}
-
-function renderRobotsOutput() {
-  const sitemap = document.getElementById('robots-sitemap').value.trim();
-  const lines = ['# Generated by CitePilot (Late-2026 AI Crawler Policy)', ''];
-  BOT_GROUPS.forEach((group) => {
-    const active = group.bots.filter((b) => b.policy !== 'omit');
-    if (active.length === 0) return;
-    lines.push(`# ${group.title.replace(/\s*\(.+\)/, '')}`);
-    active.forEach((b) => {
-      lines.push(`User-agent: ${b.id}`);
-      lines.push(b.policy === 'allow' ? 'Allow: /' : 'Disallow: /');
-      lines.push('');
-    });
-  });
-  lines.push('# General fallback');
-  lines.push('User-agent: *');
-  lines.push('Allow: /');
-  lines.push('Disallow: /admin/');
-  lines.push('Disallow: /api/private/');
-  if (sitemap) {
-    lines.push('');
-    lines.push(`Sitemap: ${sitemap}`);
-  }
-  document.getElementById('robots-output').textContent = lines.join('\n');
-}
-
-document.querySelectorAll('[data-rpreset]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('[data-rpreset]').forEach((b) => b.classList.toggle('active', b === btn));
-    const mode = btn.dataset.rpreset;
-    BOT_GROUPS.forEach((g, gi) => {
-      g.bots.forEach((b) => {
-        if (mode === 'open') b.policy = gi === 0 || gi === 1 ? 'allow' : 'omit';
-        else if (mode === 'strict') b.policy = b.id === 'Googlebot' || b.id === 'OAI-SearchBot' || b.id === 'PerplexityBot' || b.id === 'Claude-SearchBot' ? 'allow' : 'disallow';
-        else b.policy = gi < 2 ? 'allow' : 'disallow';
+  /* ---------- Dual Checkout Buttons ---------- */
+  function wireCheckout(id, url, label) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.href = url;
+    if (url.includes('YOUR-')) {
+      el.addEventListener('click', (e) => {
+        e.preventDefault();
+        toast(`${label}: add your live Dodo Payments Payment Link in app.js`);
       });
-    });
-    renderBotControls();
-    renderRobotsOutput();
-  });
-});
-
-document.getElementById('robots-sitemap').addEventListener('input', renderRobotsOutput);
-document.getElementById('btn-copy-robots').addEventListener('click', () => copyText(document.getElementById('robots-output').textContent, 'Copied robots.txt'));
-document.getElementById('btn-download-robots').addEventListener('click', () => { downloadFile('robots.txt', document.getElementById('robots-output').textContent, 'text/plain;charset=utf-8'); showToast('Downloaded robots.txt'); });
-
-/* ---------- TAB 3: llms.txt Builder ---------- */
-const llmsState = {
-  core: [
-    { title: 'Homepage', url: 'https://acmeanalytics.com/', note: 'Product overview, key use cases, and core features' },
-    { title: 'Pricing', url: 'https://acmeanalytics.com/pricing', note: 'Transparent monthly tiers starting at $9/month' },
-    { title: 'Documentation', url: 'https://acmeanalytics.com/docs', note: '1 KB script install, goals setup, and API reference' }
-  ],
-  opt: [
-    { title: 'Privacy Policy', url: 'https://acmeanalytics.com/privacy', note: 'EU hosting and zero-cookie data handling summary' }
-  ]
-};
-
-function renderLinkEditor(containerId, listKey) {
-  const el = document.getElementById(containerId);
-  el.innerHTML = '';
-  llmsState[listKey].forEach((item, idx) => {
-    const box = document.createElement('div');
-    box.className = 'link-item';
-    const row = document.createElement('div');
-    row.className = 'link-item-row';
-
-    const tIn = document.createElement('input');
-    tIn.type = 'text'; tIn.placeholder = 'Link title'; tIn.value = item.title;
-    tIn.addEventListener('input', () => { item.title = tIn.value; renderLlmsOutput(); });
-
-    const uIn = document.createElement('input');
-    uIn.type = 'text'; uIn.placeholder = 'https://...'; uIn.value = item.url;
-    uIn.addEventListener('input', () => { item.url = uIn.value; renderLlmsOutput(); });
-
-    const del = document.createElement('button');
-    del.type = 'button'; del.className = 'text-btn danger'; del.textContent = 'Remove';
-    del.addEventListener('click', () => { llmsState[listKey].splice(idx, 1); renderLinkEditor(containerId, listKey); renderLlmsOutput(); });
-
-    row.append(tIn, uIn, del);
-    const nIn = document.createElement('input');
-    nIn.type = 'text'; nIn.placeholder = 'Short factual description (optional)'; nIn.value = item.note;
-    nIn.addEventListener('input', () => { item.note = nIn.value; renderLlmsOutput(); });
-    box.append(row, nIn);
-    el.appendChild(box);
-  });
-}
-
-function renderLlmsOutput() {
-  const name = document.getElementById('llms-name').value.trim() || 'Your Site Name';
-  const summary = document.getElementById('llms-summary').value.trim();
-  const context = document.getElementById('llms-context').value.trim();
-  const lines = [`# ${name}`];
-  if (summary) lines.push('', `> ${summary}`);
-  if (context) lines.push('', context);
-
-  const fmtList = (arr) => arr.filter((i) => i.title.trim() && i.url.trim()).map((i) => `- [${i.title.trim()}](${i.url.trim()})${i.note.trim() ? ': ' + i.note.trim() : ''}`);
-  const coreLines = fmtList(llmsState.core);
-  if (coreLines.length) lines.push('', '## Core Pages', ...coreLines);
-  const optLines = fmtList(llmsState.opt);
-  if (optLines.length) lines.push('', '## Optional', ...optLines);
-
-  document.getElementById('llms-output').textContent = lines.join('\n') + '\n';
-}
-
-document.getElementById('btn-add-core-link').addEventListener('click', () => { llmsState.core.push({ title: '', url: 'https://', note: '' }); renderLinkEditor('llms-core-links', 'core'); });
-document.getElementById('btn-add-opt-link').addEventListener('click', () => { llmsState.opt.push({ title: '', url: 'https://', note: '' }); renderLinkEditor('llms-opt-links', 'opt'); });
-['llms-name', 'llms-summary', 'llms-context'].forEach((id) => document.getElementById(id).addEventListener('input', renderLlmsOutput));
-document.getElementById('btn-copy-llms').addEventListener('click', () => copyText(document.getElementById('llms-output').textContent, 'Copied llms.txt'));
-document.getElementById('btn-download-llms').addEventListener('click', () => { downloadFile('llms.txt', document.getElementById('llms-output').textContent, 'text/markdown;charset=utf-8'); showToast('Downloaded llms.txt'); });
-
-/* ---------- TAB 4: JSON-LD Schema Generator ---------- */
-let activeSchemaType = 'faq';
-const schemaState = {
-  faq: [
-    { q: 'How long does setup take?', a: 'Setup takes under 5 minutes by pasting one script tag into your site header.' },
-    { q: 'Do I need a cookie banner?', a: 'No. Because no personal cookies are stored, most teams do not need a consent banner for basic analytics.' }
-  ],
-  org: { name: 'Acme Analytics', url: 'https://acmeanalytics.com', logo: 'https://acmeanalytics.com/logo.png', desc: 'Privacy-first web analytics for SaaS teams and solo founders.', sameAs: 'https://x.com/example, https://github.com/example' },
-  app: { name: 'Acme Analytics', url: 'https://acmeanalytics.com', category: 'BusinessApplication', os: 'Web', price: '9', currency: 'USD', desc: 'Lightweight 1 KB web analytics dashboard with public pricing and API export.' }
-};
-
-function renderSchemaForm() {
-  const area = document.getElementById('schema-form-area');
-  area.innerHTML = '';
-
-  if (activeSchemaType === 'faq') {
-    const list = document.createElement('div');
-    list.className = 'links-list';
-    schemaState.faq.forEach((pair, idx) => {
-      const box = document.createElement('div');
-      box.className = 'faq-editor-item';
-      const top = document.createElement('div');
-      top.style.display = 'flex'; top.style.justifyContent = 'space-between'; top.style.alignItems = 'center';
-      top.innerHTML = `<span class="mono-label">Question ${idx + 1}</span>`;
-      const rm = document.createElement('button');
-      rm.type = 'button'; rm.className = 'text-btn danger'; rm.textContent = 'Remove';
-      rm.addEventListener('click', () => { schemaState.faq.splice(idx, 1); renderSchemaForm(); renderSchemaOutput(); });
-      top.appendChild(rm);
-
-      const qIn = document.createElement('input');
-      qIn.type = 'text'; qIn.placeholder = 'Question'; qIn.value = pair.q;
-      qIn.addEventListener('input', () => { pair.q = qIn.value; renderSchemaOutput(); });
-
-      const aIn = document.createElement('textarea');
-      aIn.rows = 2; aIn.placeholder = 'Direct, factual answer matching visible page text'; aIn.value = pair.a;
-      aIn.addEventListener('input', () => { pair.a = aIn.value; renderSchemaOutput(); });
-
-      box.append(top, qIn, aIn);
-      list.appendChild(box);
-    });
-    const addBtn = document.createElement('button');
-    addBtn.type = 'button'; addBtn.className = 'btn btn-secondary btn-sm'; addBtn.style.marginTop = '10px';
-    addBtn.textContent = '+ Add FAQ Item';
-    addBtn.addEventListener('click', () => { schemaState.faq.push({ q: '', a: '' }); renderSchemaForm(); });
-    area.append(list, addBtn);
-  } else if (activeSchemaType === 'org') {
-    area.innerHTML = `
-      <div class="form-grid single-col">
-        <div class="field"><label for="org-name">Brand Name</label><input id="org-name" type="text" value="${schemaState.org.name}" /></div>
-        <div class="field"><label for="org-url">Website URL</label><input id="org-url" type="text" value="${schemaState.org.url}" /></div>
-        <div class="field"><label for="org-logo">Logo URL</label><input id="org-logo" type="text" value="${schemaState.org.logo}" /></div>
-        <div class="field"><label for="org-desc">One-line Description</label><input id="org-desc" type="text" value="${schemaState.org.desc}" /></div>
-        <div class="field"><label for="org-same">Verified Profiles (comma-separated URLs)</label><input id="org-same" type="text" value="${schemaState.org.sameAs}" /></div>
-      </div>`;
-    ['org-name:name', 'org-url:url', 'org-logo:logo', 'org-desc:desc', 'org-same:sameAs'].forEach((m) => {
-      const [id, key] = m.split(':');
-      document.getElementById(id).addEventListener('input', (e) => { schemaState.org[key] = e.target.value; renderSchemaOutput(); });
-    });
-  } else {
-    area.innerHTML = `
-      <div class="form-grid">
-        <div class="field field-full"><label for="app-name">Product Name</label><input id="app-name" type="text" value="${schemaState.app.name}" /></div>
-        <div class="field field-full"><label for="app-url">Product URL</label><input id="app-url" type="text" value="${schemaState.app.url}" /></div>
-        <div class="field"><label for="app-cat">Category</label><input id="app-cat" type="text" value="${schemaState.app.category}" /></div>
-        <div class="field"><label for="app-os">Operating System</label><input id="app-os" type="text" value="${schemaState.app.os}" /></div>
-        <div class="field"><label for="app-price">Starting Price</label><input id="app-price" type="text" value="${schemaState.app.price}" /></div>
-        <div class="field"><label for="app-cur">Currency</label><input id="app-cur" type="text" value="${schemaState.app.currency}" /></div>
-        <div class="field field-full"><label for="app-desc">Description</label><textarea id="app-desc" rows="2">${schemaState.app.desc}</textarea></div>
-      </div>`;
-    ['app-name:name', 'app-url:url', 'app-cat:category', 'app-os:os', 'app-price:price', 'app-cur:currency', 'app-desc:desc'].forEach((m) => {
-      const [id, key] = m.split(':');
-      document.getElementById(id).addEventListener('input', (e) => { schemaState.app[key] = e.target.value; renderSchemaOutput(); });
-    });
+    }
   }
-}
+  wireCheckout('btn-buy-core', CHECKOUT_CORE_URL, 'Core ($39)');
+  wireCheckout('btn-buy-agency', CHECKOUT_AGENCY_URL, 'Agency ($99)');
 
-function renderSchemaOutput() {
-  let obj;
-  if (activeSchemaType === 'faq') {
-    obj = {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: schemaState.faq.filter((i) => i.q.trim() && i.a.trim()).map((i) => ({
-        '@type': 'Question',
-        name: i.q.trim(),
-        acceptedAnswer: { '@type': 'Answer', text: i.a.trim() }
-      }))
-    };
-  } else if (activeSchemaType === 'org') {
-    const profiles = schemaState.org.sameAs.split(',').map((s) => s.trim()).filter(Boolean);
-    obj = {
-      '@context': 'https://schema.org',
-      '@type': 'Organization',
-      name: schemaState.org.name.trim(),
-      url: schemaState.org.url.trim(),
-      logo: schemaState.org.logo.trim(),
-      description: schemaState.org.desc.trim(),
-      ...(profiles.length ? { sameAs: profiles } : {})
-    };
-  } else {
-    obj = {
-      '@context': 'https://schema.org',
-      '@type': 'SoftwareApplication',
-      name: schemaState.app.name.trim(),
-      url: schemaState.app.url.trim(),
-      applicationCategory: schemaState.app.category.trim(),
-      operatingSystem: schemaState.app.os.trim(),
-      description: schemaState.app.desc.trim(),
-      offers: {
-        '@type': 'Offer',
-        price: schemaState.app.price.trim() || '0',
-        priceCurrency: schemaState.app.currency.trim() || 'USD'
+  /* ---------- Hero Instant Fix Prescription ---------- */
+  const RX_PRESETS = {
+    weak: {
+      url: 'https://mywebsite.com',
+      text: `Welcome to Our Website — Reimagining the Future.\n\nWe are passionate about delivering innovative, seamless, world-class solutions tailored to your unique business goals. Empowering teams to unlock their full potential today.\n\nContact us to learn more!`,
+      fix: `<h2>What does [Your Brand] do and how much does it cost?</h2>\n<p>[Your Brand] helps [target customer] achieve [specific outcome] starting at $[price]/month. Setup takes under [X] minutes with [key feature/limit].</p>\n<p>Updated December 2026.</p>`,
+    },
+    saas: {
+      url: 'https://acmecloud.io/pricing',
+      text: `<!doctype html><html><head><title>Acme Cloud Pricing</title>\n<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Acme Cloud","offers":{"@type":"Offer","price":"149","priceCurrency":"USD"}}</script></head><body>\n<h1>How much does Acme Cloud cost?</h1>\n<p>Acme Cloud automates SOC 2 evidence collection for B2B SaaS teams starting at $149/month (up to 25 seats, 180+ checks). Setup takes 15 minutes with AWS, GCP, and GitHub connectors. Updated December 2026.</p>\n<h2>Acme Cloud vs legacy suites</h2>\n<p>Unlike $15,000/yr annual contracts, Acme Cloud bills month-to-month with zero setup fee.</p></body></html>`,
+      fix: `<table>\n  <tr><th>Plan</th><th>Monthly</th><th>Best For</th></tr>\n  <tr><td>Starter</td><td>$149/mo</td><td>Teams up to 25 seats</td></tr>\n  <tr><td>Growth</td><td>$399/mo</td><td>ISO 27001 + SSO/SAML</td></tr>\n</table>`,
+    },
+    local: {
+      url: 'https://harbordental.example/invisalign',
+      text: `<h1>Welcome to Harbor Dental</h1>\n<p>We craft confident, radiant smiles for your entire family in a warm, relaxing environment. Our experienced team uses cutting-edge technology to deliver world-class dental care. Call today to schedule your dream smile consultation!</p>`,
+      fix: `<h2>How much does Invisalign cost at Harbor Dental (Austin, TX)?</h2>\n<p>Invisalign costs $3,800–$5,400 total (0% financing from $129/month) and takes 9–14 months on average. Includes 3D scans, retainers, and monthly check-ins. Open Mon–Sat at 410 Congress Ave, Austin, TX 78701.</p>`,
+    },
+    store: {
+      url: 'https://trailpack.shop/daypack-24l',
+      text: `<h1>The Ultimate Everyday Backpack</h1>\n<p>Crafted for modern explorers who demand style and durability. Wherever your journey leads, this iconic pack elevates your carry with next-generation materials and seamless organization.</p>`,
+      fix: `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "Product",\n  "name": "TrailPack 24L Daypack",\n  "description": "Waterproof 24L commuter backpack weighing 1.9 lb with 16-inch laptop sleeve.",\n  "offers": { "@type": "Offer", "price": "129", "priceCurrency": "USD", "availability": "https://schema.org/InStock" }\n}\n</script>`,
+    },
+  };
+
+  let activePreset = 'weak';
+  const rxUrl = document.getElementById('rx-url');
+  const rxText = document.getElementById('rx-text');
+
+  function diagnose(raw) {
+    const src = String(raw || '');
+    const clean = src.replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    const words = clean ? clean.split(/\s+/).length : 0;
+    const hasJsonLd = /<script[^>]+type=["']application\/ld\+json["']/i.test(src);
+    const hasQuestion = /<h[1-3][^>]*>[^<]*\?|\?/i.test(src);
+    const hasTable = /<table[\s>]/i.test(src);
+    const numHits = (clean.match(/(\$\d[\d,.]*|\d+[%+xX]|\d+\s*(min|minutes|days|months|hours|seats|checks|lb|oz|L|kg|years))/gi) || []).length;
+    const hasFresh = /(2025|2026|updated|january|february|march|april|may|june|july|august|september|october|november|december|dec\s)/i.test(clean);
+    const fluff = (clean.match(/\b(reimagining|empower|empowering|seamless|world-class|next-generation|innovative|passionate|dream|unlock|cutting-edge|ultimate|elevates|tailored to your unique)\b/gi) || []).length;
+    const hasCompare = /\bvs\.?\b|unlike|alternative|compared/i.test(clean);
+
+    let score = 20;
+    if (words >= 80) score += 16; else if (words >= 35) score += 10;
+    if (hasJsonLd) score += 22;
+    if (hasQuestion) score += 14;
+    if (hasTable) score += 10;
+    score += Math.min(18, numHits * 6);
+    if (hasFresh) score += 8;
+    if (hasCompare) score += 8;
+    score -= fluff * 5;
+    score = Math.max(8, Math.min(98, Math.round(score)));
+
+    const blockers = [];
+    if (!hasJsonLd) blockers.push({ sev: 'high', tag: 'HIGH', text: 'Missing JSON-LD schema (<script type="application/ld+json">) — AI engines lack structured entity facts.' });
+    if (fluff >= 2 || (numHits < 2 && words > 10)) blockers.push({ sev: 'high', tag: 'HIGH', text: `Weak factual density (${numHits} concrete numbers, ${fluff} buzzwords) — rewrite opening with prices, specs, and scope.` });
+    if (!hasQuestion) blockers.push({ sev: 'med', tag: 'MED', text: 'No question-style headings (H2/H3) for Answer Engine extraction.' });
+    if (!hasTable) blockers.push({ sev: 'med', tag: 'MED', text: 'No HTML comparison/pricing <table> (8 of 8 benchmarked sites missed this too).' });
+    if (!hasFresh) blockers.push({ sev: 'med', tag: 'MED', text: 'No visible "Last updated" or 2026 freshness reference.' });
+    if (blockers.length === 0) blockers.push({ sev: 'ok', tag: 'PASS', text: 'Strong on-page technical baseline! Next step: track 25 buyer prompts & build off-site mentions.' });
+
+    // Choose dynamic free copy-paste fix
+    let fixLabel = 'Free Copy-Paste Fix #1';
+    let fixCode = RX_PRESETS[activePreset]?.fix || '';
+    if (!fixCode || activePreset === 'custom') {
+      if (!hasJsonLd) {
+        fixLabel = 'Free Copy-Paste Fix #1 · JSON-LD Schema';
+        fixCode = `<script type="application/ld+json">\n{\n  "@context": "https://schema.org",\n  "@type": "FAQPage",\n  "mainEntity": [{\n    "@type": "Question",\n    "name": "What does this page offer and how much does it cost?",\n    "acceptedAnswer": { "@type": "Answer", "text": "Replace with a 1–2 sentence factual answer including exact price, range, and target user." }\n  }]\n}\n</script>`;
+      } else if (!hasTable) {
+        fixLabel = 'Free Copy-Paste Fix #1 · Comparison Table';
+        fixCode = `<table>\n  <tr><th>Option</th><th>Price</th><th>Key Limit / Best For</th></tr>\n  <tr><td>Starter</td><td>$[X]/mo</td><td>[Specific use case]</td></tr>\n  <tr><td>Pro</td><td>$[Y]/mo</td><td>[Specific use case]</td></tr>\n</table>`;
+      } else {
+        fixLabel = 'Free Copy-Paste Fix #1 · Answer-First Intro';
+        fixCode = `<h2>Who is [Your Brand] built for?</h2>\n<p>[Your Brand] helps [audience] solve [problem] in [time], starting at $[price]. Updated December 2026.</p>`;
       }
-    };
+    } else if (!hasJsonLd && activePreset === 'store') {
+      fixLabel = 'Free Copy-Paste Fix #1 · Product JSON-LD';
+    } else if (activePreset === 'saas') {
+      fixLabel = 'Free Copy-Paste Fix #1 · Pricing HTML Table';
+    } else {
+      fixLabel = 'Free Copy-Paste Fix #1 · Answer-First Rewrite';
+    }
+
+    return { score, words, blockers: blockers.slice(0, 3), fixLabel, fixCode };
   }
-  const snippet = `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n</script>`;
-  document.getElementById('schema-output').textContent = snippet;
-}
 
-document.querySelectorAll('[data-stype]').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    activeSchemaType = btn.dataset.stype;
-    document.querySelectorAll('[data-stype]').forEach((b) => b.classList.toggle('active', b === btn));
-    renderSchemaForm();
-    renderSchemaOutput();
+  function renderRx() {
+    const r = diagnose(rxText.value);
+    const circ = 2 * Math.PI * 36;
+    const ring = document.getElementById('rx-ring');
+    const color = r.score >= 75 ? '#047857' : r.score >= 50 ? '#d97706' : '#e11d48';
+    ring.setAttribute('stroke', color);
+    ring.setAttribute('stroke-dashoffset', String(circ - (r.score / 100) * circ));
+    document.getElementById('rx-score-num').textContent = r.score;
+    document.getElementById('rx-word-meta').textContent = `${r.words} words analyzed locally — nothing leaves your device`;
+
+    const vp = document.getElementById('rx-verdict');
+    if (r.score >= 75) {
+      vp.className = 'verdict-pill v-good'; vp.textContent = 'Citation-Ready';
+      document.getElementById('rx-verdict-title').textContent = 'Strong extractability baseline';
+      document.getElementById('rx-verdict-sub').textContent = 'Add remaining fixes and track 25 buyer prompts monthly.';
+    } else if (r.score >= 50) {
+      vp.className = 'verdict-pill v-warn'; vp.textContent = 'Needs Fixes';
+      document.getElementById('rx-verdict-title').textContent = 'Key extraction gaps found';
+      document.getElementById('rx-verdict-sub').textContent = 'Tighten structure and schema before paying for trackers.';
+    } else {
+      vp.className = 'verdict-pill v-bad'; vp.textContent = 'Likely Skipped';
+      document.getElementById('rx-verdict-title').textContent = 'AI engines likely skip this page';
+      document.getElementById('rx-verdict-sub').textContent = 'Apply the free fix below to jump your score right away.';
+    }
+
+    document.getElementById('rx-blockers').innerHTML = r.blockers.map((b) => `
+      <div class="blocker-item"><span class="sev sev-${b.sev}">${b.tag}</span><span>${esc(b.text)}</span></div>
+    `).join('');
+    document.getElementById('rx-fix-label').textContent = r.fixLabel;
+    document.getElementById('rx-fix-code').textContent = r.fixCode;
+  }
+
+  document.querySelectorAll('[data-rx-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-rx-preset]').forEach((x) => x.classList.toggle('active', x === btn));
+      activePreset = btn.dataset.rxPreset;
+      rxUrl.value = RX_PRESETS[activePreset].url;
+      rxText.value = RX_PRESETS[activePreset].text;
+      renderRx();
+    });
   });
-});
-document.getElementById('btn-copy-schema').addEventListener('click', () => copyText(document.getElementById('schema-output').textContent, 'Copied JSON-LD snippet'));
-document.getElementById('btn-download-schema').addEventListener('click', () => { downloadFile(`${activeSchemaType}-schema.html`, document.getElementById('schema-output').textContent + '\n', 'text/html;charset=utf-8'); showToast(`Downloaded ${activeSchemaType}-schema.html`); });
+  rxText.addEventListener('input', () => { activePreset = 'custom'; renderRx(); });
+  document.getElementById('btn-rx-clear').addEventListener('click', () => {
+    activePreset = 'custom'; rxUrl.value = ''; rxText.value = ''; rxText.focus(); renderRx();
+  });
+  document.getElementById('btn-copy-rx-fix').addEventListener('click', () => {
+    copy(document.getElementById('rx-fix-code').textContent, 'Free fix copied!');
+  });
+  rxUrl.value = RX_PRESETS.weak.url;
+  rxText.value = RX_PRESETS.weak.text;
+  renderRx();
 
-/* Initial renders */
-renderGeoScore();
-renderBotControls();
-renderRobotsOutput();
-renderLinkEditor('llms-core-links', 'core');
-renderLinkEditor('llms-opt-links', 'opt');
-renderLlmsOutput();
-renderSchemaForm();
-renderSchemaOutput();
+  /* ---------- Real Verified 8-Site Public Benchmark (Dec 26, 2026 15:08 UTC) ---------- */
+  const BENCHMARK = [
+    { site: 'posthog.com', score: 91, words: 2705, schema: 'SoftwareApp + Org', qh2: 1, gap: 'No HTML comparison table' },
+    { site: 'ahrefs.com', score: 86, words: 1996, schema: 'Org + WebSite', qh2: 1, gap: 'No HTML comparison table' },
+    { site: 'cal.com', score: 79, words: 3652, schema: '@graph + FAQPage', qh2: 7, gap: 'No HTML table; "seamless" fluff' },
+    { site: 'wordpress.org', score: 79, words: 538, schema: '@graph', qh2: 0, gap: 'Zero question-style headings' },
+    { site: 'webflow.com', score: 70, words: 2995, schema: '@graph', qh2: 0, gap: '0-char meta desc · 3 H1 tags' },
+    { site: 'stripe.com', score: 66, words: 2028, schema: '@graph', qh2: 0, gap: '2 H1 tags · zero FAQ headings' },
+    { site: 'linear.app', score: 59, words: 756, schema: 'Missing', qh2: 0, gap: 'No JSON-LD · zero FAQ headings' },
+    { site: 'shopify.com', score: 59, words: 1177, schema: 'Missing', qh2: 0, gap: 'No JSON-LD · zero FAQ headings' },
+  ];
+  document.getElementById('benchmark-tbody').innerHTML = BENCHMARK.map((b) => {
+    const col = b.score >= 75 ? '#047857' : b.score >= 65 ? '#d97706' : '#e11d48';
+    const schemaHtml = b.schema === 'Missing'
+      ? '<span class="verdict-pill v-bad" style="margin:0;">Missing</span>'
+      : `<span class="verdict-pill v-good" style="margin:0;">${esc(b.schema)}</span>`;
+    return `<tr>
+      <td><strong>${esc(b.site)}</strong></td>
+      <td><div class="mini-bar-wrap"><div class="mini-bar"><div class="mini-fill" style="width:${b.score}%;background:${col};"></div></div><strong class="tabular" style="color:${col};min-width:26px;">${b.score}</strong></div></td>
+      <td class="tabular">${b.words.toLocaleString()}</td>
+      <td>${schemaHtml}</td>
+      <td class="tabular">${b.qh2}</td>
+      <td>${esc(b.gap)}</td>
+    </tr>`;
+  }).join('');
+
+  /* ---------- Free 4-Tool Workbench ---------- */
+  document.querySelectorAll('.tab-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach((x) => x.classList.toggle('active', x === btn));
+      const t = btn.dataset.tool;
+      document.querySelectorAll('.tool-panel').forEach((p) => p.classList.toggle('active', p.id === `tp-${t}`));
+    });
+  });
+
+  // robots.txt tool
+  const BOTS = [
+    ['Googlebot', 'search', true], ['Bingbot', 'search', true],
+    ['OAI-SearchBot', 'search', true], ['Claude-SearchBot', 'search', true],
+    ['PerplexityBot', 'search', true], ['ChatGPT-User', 'fetch', true],
+    ['Claude-User', 'fetch', true], ['GPTBot', 'train', false],
+    ['ClaudeBot', 'train', false], ['Google-Extended', 'train', false],
+    ['Applebot-Extended', 'train', false], ['meta-externalagent', 'train', false],
+    ['CCBot', 'train', false],
+  ].map(([tok, cat, allow]) => ({ tok, cat, allow }));
+
+  function renderFreeBots() {
+    document.getElementById('free-bot-list').innerHTML = BOTS.map((b, i) => `
+      <div class="bot-row">
+        <div><code style="font-weight:600;">${b.tok}</code> <span style="font-size:11px;color:var(--ink-3);margin-left:4px;">${b.cat === 'train' ? 'Training' : b.cat === 'fetch' ? 'User Fetch' : 'Search'}</span></div>
+        <button type="button" class="switch ${b.allow ? 'on' : ''}" data-fb="${i}" aria-label="Toggle ${b.tok}"></button>
+      </div>
+    `).join('');
+    document.querySelectorAll('[data-fb]').forEach((sw) => {
+      sw.addEventListener('click', () => { BOTS[sw.dataset.fb].allow = !BOTS[sw.dataset.fb].allow; renderFreeBots(); });
+    });
+    const out = ['# CitePilot robots.txt — Late-2026 AI Crawler Policy', 'User-agent: *', 'Allow: /', ''];
+    BOTS.forEach((b) => { out.push(`User-agent: ${b.tok}`, b.allow ? 'Allow: /' : 'Disallow: /', ''); });
+    out.push('Sitemap: https://yourdomain.com/sitemap.xml');
+    document.getElementById('free-rtxt-out').textContent = out.join('\n');
+  }
+  document.querySelectorAll('[data-rpreset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-rpreset]').forEach((x) => x.classList.toggle('active', x === btn));
+      const m = btn.dataset.rpreset;
+      BOTS.forEach((b) => { b.allow = m === 'allow' ? true : m === 'search' ? b.cat === 'search' : b.cat !== 'train'; });
+      renderFreeBots();
+    });
+  });
+  document.getElementById('btn-copy-rtxt').addEventListener('click', () => copy(document.getElementById('free-rtxt-out').textContent, 'robots.txt copied'));
+  document.getElementById('btn-dl-rtxt').addEventListener('click', () => download('robots.txt', document.getElementById('free-rtxt-out').textContent, 'text/plain'));
+  renderFreeBots();
+
+  // llms.txt tool
+  function renderLlms() {
+    const n = document.getElementById('l-name').value.trim() || 'Your Site';
+    const u = document.getElementById('l-url').value.trim().replace(/\/$/, '') || 'https://example.com';
+    const s = document.getElementById('l-sum').value.trim() || 'Concise factual summary.';
+    document.getElementById('free-llms-out').textContent = `# ${n}\n\n> ${s}\n\n## Core Pages\n- [Home](${u}/): Product overview and pricing\n- [Pricing](${u}/pricing): Transparent tiers and limits\n- [Docs](${u}/docs): Setup guides and API reference\n\n## Optional\n- [FAQ](${u}/faq): Common buyer questions`;
+  }
+  ['l-name', 'l-url', 'l-sum'].forEach((id) => document.getElementById(id).addEventListener('input', renderLlms));
+  document.getElementById('btn-copy-llms').addEventListener('click', () => copy(document.getElementById('free-llms-out').textContent, 'llms.txt copied'));
+  renderLlms();
+
+  // JSON-LD tool
+  let sType = 'org';
+  function renderSchema() {
+    const name = document.getElementById('s-name').value.trim() || 'Acme Cloud';
+    const url = document.getElementById('s-url').value.trim() || 'https://acmecloud.io';
+    const desc = document.getElementById('s-desc').value.trim() || 'Description.';
+    let obj;
+    if (sType === 'faq') {
+      obj = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text: desc } }] };
+    } else if (sType === 'app') {
+      obj = { '@context': 'https://schema.org', '@type': 'SoftwareApplication', name, description: desc, offers: { '@type': 'Offer', price: url.replace(/[^0-9.]/g, '') || '39', priceCurrency: 'USD' } };
+    } else {
+      obj = { '@context': 'https://schema.org', '@type': 'Organization', name, url, description: desc };
+    }
+    document.getElementById('free-schema-out').textContent = `<script type="application/ld+json">\n${JSON.stringify(obj, null, 2)}\n</script>`;
+  }
+  document.querySelectorAll('[data-spreset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-spreset]').forEach((x) => x.classList.toggle('active', x === btn));
+      sType = btn.dataset.spreset;
+      renderSchema();
+    });
+  });
+  ['s-name', 's-url', 's-desc'].forEach((id) => document.getElementById(id).addEventListener('input', renderSchema));
+  document.getElementById('btn-copy-schema').addEventListener('click', () => copy(document.getElementById('free-schema-out').textContent, 'JSON-LD tag copied'));
+  renderSchema();
+})();

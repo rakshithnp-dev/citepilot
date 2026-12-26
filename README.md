@@ -1,15 +1,11 @@
-# CitePilot — Free AEO & GEO Diagnostic Studio
+# CitePilot v4.0 — AI Search Diagnostic & Fix Studio
 
-100% browser-side workbench for checking Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) fundamentals. Nothing you paste leaves your device.
+Live site: https://rakshithnp-dev.github.io/citepilot/
+Interactive Studio Demo: https://rakshithnp-dev.github.io/citepilot/product-demo.html?v=6
 
-## Live Site
-https://rakshithnp-dev.github.io/citepilot/
+Crisp pure-white, mobile-first diagnostic & fix solver for Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO).
 
-## Included Tools (Free, No Signup)
-- **Content Scorer** — answer-first structure, extractability, factual density, and 6-pillar diagnostic breakdown
-- **AI `robots.txt` Generator** — presets separating citation bots (`OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`), live user fetchers (`ChatGPT-User`, `Claude-User`), and training control tokens (`GPTBot`, `ClaudeBot`, `Google-Extended`)
-- **`llms.txt` Builder** — structured index generator for coding agents and developer docs
-- **JSON-LD Schema Generator** — `FAQPage`, `Organization`, and `SoftwareApplication` structured data
-
-## Interactive Preview
-Browse the interactive live demo of **CitePilot Studio v3.0** (Overview charts, Audit Lab, Before/After Studio, 13-bot matrix, 25-prompt tracker, and white editorial PDF client report) at `product-demo.html`.
+- **Hero Instant Fix Prescription** — paste any page to get readiness score, top 3 blockers, and 1 free copy-paste fix
+- **Verified 8-Site Public Benchmark** — real CLI audit run Dec 26, 2026 (15:08 UTC)
+- **4 Free Browser Utilities** — AI `robots.txt`, `/llms.txt`, JSON-LD generator, 6-check quick list
+- **Studio v4.0 Interactive Demo** — 7 offline workspaces including pure-white print-ready PDF client report
