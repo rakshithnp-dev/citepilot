@@ -344,14 +344,30 @@
     document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
     document.getElementById('topbar-title').textContent = VIEW_TITLES[view] || 'Overview';
     document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebar-backdrop')?.classList.remove('open');
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (view === 'report') renderReport();
     if (view === 'overview') renderOverview();
   }
 
+  let backdrop = document.getElementById('sidebar-backdrop');
+  if (!backdrop) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'sidebar-backdrop';
+    backdrop.className = 'sidebar-backdrop';
+    document.body.appendChild(backdrop);
+  }
+  backdrop.addEventListener('click', () => {
+    document.getElementById('sidebar').classList.remove('open');
+    backdrop.classList.remove('open');
+  });
+
   document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => gotoView(btn.dataset.view)));
   document.querySelectorAll('[data-goto]').forEach((btn) => btn.addEventListener('click', () => gotoView(btn.dataset.goto)));
-  document.getElementById('btn-mobile-menu')?.addEventListener('click', () => document.getElementById('sidebar').classList.toggle('open'));
+  document.getElementById('btn-mobile-menu')?.addEventListener('click', () => {
+    const isOpen = document.getElementById('sidebar').classList.toggle('open');
+    backdrop.classList.toggle('open', isOpen);
+  });
   document.getElementById('btn-quick-pdf')?.addEventListener('click', () => gotoView('report'));
 
   /* Compute aggregate metrics */
@@ -830,6 +846,7 @@
       ${r.showBots ? `
       <section class="rpt-section">
         <h2 class="rpt-sec-title"><span class="rpt-sec-num">2</span> AI Crawler &amp; Search Access Compliance (13 Bots)</h2>
+        <div class="rpt-table-wrap">
         <table class="rpt-table">
           <thead><tr><th>Token</th><th>Category</th><th>Role</th><th>Policy</th></tr></thead>
           <tbody>
@@ -844,11 +861,13 @@
             }).join('')}
           </tbody>
         </table>
+        </div>
       </section>` : ''}
 
       ${r.showPages ? `
       <section class="rpt-section">
         <h2 class="rpt-sec-title"><span class="rpt-sec-num">3</span> Audited Page Scorecards</h2>
+        <div class="rpt-table-wrap">
         <table class="rpt-table">
           <thead><tr><th>Page URL</th><th>Score</th><th>Words</th><th>JSON-LD</th><th>Top Priority Gap</th></tr></thead>
           <tbody>
@@ -861,6 +880,7 @@
             </tr>`).join('')}
           </tbody>
         </table>
+        </div>
       </section>` : ''}
 
       ${r.showRoadmap ? `
