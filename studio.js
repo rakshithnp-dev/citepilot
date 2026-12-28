@@ -481,9 +481,13 @@
     `;
 
     // Priority fix queue
+    const avgRewriteLift = Math.round(Object.values(REWRITES).reduce((acc, it) => {
+      const sc = getRewriteScores(it);
+      return acc + (sc.afterWithSchema - sc.beforeScore);
+    }, 0) / Object.keys(REWRITES).length);
     const fixes = [
       { badge: 'HIGH', cls: 'badge-rose', title: 'Add JSON-LD on missing pages', meta: `${state.pages.filter((p) => !p.hasJsonLd).length} page(s) missing validated schema script`, go: 'audit' },
-      { badge: 'HIGH', cls: 'badge-amber', title: 'Rewrite fluff intros into direct answers', meta: 'Before/After examples show +58 pt average lift', go: 'rewrites' },
+      { badge: 'HIGH', cls: 'badge-amber', title: 'Rewrite fluff intros into direct answers', meta: `Live-scored Before/After samples show +${avgRewriteLift} pt avg lift`, go: 'rewrites' },
       { badge: 'CHECK', cls: 'badge-sky', title: 'Verify Cloudflare Bot Fight Mode bypass', meta: 'Ensure WAF allows search bots before robots.txt', go: 'bots' },
       { badge: 'REPORT', cls: 'badge-emerald', title: 'Generate white-label client PDF', meta: 'Ready to print or export for stakeholder reviews', go: 'report' },
     ];
@@ -600,26 +604,42 @@
   });
 
   /* ---------- 3. BEFORE / AFTER REWRITES ---------- */
+  function getRewriteScores(item) {
+    const beforeScore = scoreContent(item.before).total;
+    const afterTextOnly = scoreContent(item.after).total;
+    const afterWithSchema = scoreContent(`${item.after}\n<script type="application/ld+json">\n${item.schema}\n</script>`).total;
+    return { beforeScore, afterTextOnly, afterWithSchema };
+  }
+  function updateAvgLiftBadge() {
+    const vals = Object.values(REWRITES).map((it) => {
+      const s = getRewriteScores(it);
+      return s.afterWithSchema - s.beforeScore;
+    });
+    const avgLift = Math.round(vals.reduce((a, b) => a + b, 0) / vals.length);
+    const pill = document.querySelector('.nav-btn[data-view="rewrites"] .nav-pill');
+    if (pill) pill.textContent = `+${avgLift}`;
+  }
   function renderRewrite(key) {
     const item = REWRITES[key];
-    const diff = item.afterScore - item.beforeScore;
+    const s = getRewriteScores(item);
+    const diff = s.afterWithSchema - s.beforeScore;
     document.getElementById('rw-showcase-card').innerHTML = `
       <div class="card-head">
         <div>
           <h2 class="card-title">${esc(item.title)}</h2>
-          <p class="card-sub">Side-by-side transformation from generic marketing copy to extractable facts</p>
+          <p class="card-sub">Live-scored comparison: copy-only (${s.afterTextOnly}/100) and copy + paired JSON-LD (${s.afterWithSchema}/100)</p>
         </div>
-        <div class="score-jump"><s>${item.beforeScore}</s> &rarr; <span>${item.afterScore}</span> (+${diff} pts)</div>
+        <div class="score-jump"><s>${s.beforeScore}</s> &rarr; <span>${s.afterWithSchema}</span> (+${diff} pts)</div>
       </div>
       <div class="compare-grid">
         <div class="diff-box diff-before">
-          <div class="diff-head"><span class="badge badge-rose">BEFORE &middot; ${item.beforeScore}/100</span></div>
+          <div class="diff-head"><span class="badge badge-rose">BEFORE &middot; ${s.beforeScore}/100</span></div>
           <p class="diff-copy">${esc(item.before)}</p>
           <div class="diff-notes">${item.tagsBefore.map((t) => `<span class="badge badge-muted">${esc(t)}</span>`).join('')}</div>
         </div>
         <div class="diff-box diff-after">
           <div class="diff-head">
-            <span class="badge badge-emerald">AFTER &middot; ${item.afterScore}/100</span>
+            <span class="badge badge-emerald">AFTER + SCHEMA &middot; ${s.afterWithSchema}/100</span>
             <button type="button" class="btn btn-sm" id="btn-copy-rw">Copy Rewrite</button>
           </div>
           <p class="diff-copy">${esc(item.after)}</p>
@@ -640,7 +660,11 @@
   document.querySelectorAll('#rewrite-tabs .seg-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#rewrite-tabs .seg-btn').forEach((b) => b.classList.toggle('active', b === btn));
-      renderRewrite(btn.dataset.rw);
+      const key = btn.dataset.rw;
+      renderRewrite(key);
+      rwOrig.value = REWRITES[key].before;
+      rwNew.value = REWRITES[key].after;
+      updateSandbox();
     });
   });
 
@@ -972,7 +996,13 @@
   document.getElementById('modal-close').addEventListener('click', () => document.getElementById('modal-backdrop').classList.remove('open'));
   document.getElementById('modal-backdrop').addEventListener('click', (e) => { if (e.target.id === 'modal-backdrop') e.target.classList.remove('open'); });
 
-  /* Import CLI report.json */
+  /* Import CLI report.json (supports exact cli/citepilot-audit.mjs schema) */
+  function pct(obj, fallback) {
+    if (obj && typeof obj === 'object' && obj.max > 0) {
+      return Math.max(0, Math.min(100, Math.round((Number(obj.pts || 0) / Number(obj.max)) * 100)));
+    }
+    return fallback;
+  }
   document.getElementById('import-json-input').addEventListener('change', (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -982,28 +1012,45 @@
         const data = JSON.parse(String(reader.result));
         if (data.brand) state.report.client = data.brand;
         if (data.agency) state.report.agency = data.agency;
+        if (Array.isArray(data.crawler_audit) && data.crawler_audit.length) {
+          data.crawler_audit.forEach((b) => {
+            if (b.token && Object.prototype.hasOwnProperty.call(state.botPolicy, b.token)) {
+              const pol = String(b.policy || '').toLowerCase();
+              state.botPolicy[b.token] = !pol.includes('disallow') && !pol.includes('blocked');
+            }
+          });
+        }
         if (Array.isArray(data.pages) && data.pages.length) {
+          try {
+            const u = new URL(data.pages[0].url);
+            state.report.domain = u.hostname;
+          } catch {}
           state.pages = data.pages.map((p) => {
-            const total = Number(p.score ?? p.total ?? 70);
+            const total = Number(p.score ?? p.total ?? 0);
+            const sig = p.signals || {};
+            const words = Number(sig.word_count ?? p.word_count ?? p.words ?? 0);
+            const jsonLdTypes = Array.isArray(sig.json_ld_types) ? sig.json_ld_types : [];
+            const hasJsonLd = jsonLdTypes.length > 0 || !!(p.has_json_ld ?? p.hasJsonLd);
+            const pl = p.pillars || {};
             return {
               url: p.url || p.path || 'https://imported-page',
               total,
-              words: Number(p.word_count ?? p.words ?? 0),
-              hasJsonLd: !!(p.has_json_ld ?? p.hasJsonLd),
-              topGap: (p.gaps && p.gaps[0]) || p.top_gap || 'Review imported report',
+              words,
+              hasJsonLd,
+              topGap: (p.gaps && p.gaps[0]) || p.top_gap || 'No major gaps flagged',
               pillars: [
-                { key: 'crawl', label: 'Crawl & Structure', score: Math.min(100, total + 8) },
-                { key: 'answer', label: 'Answer-First Opening', score: total },
-                { key: 'schema', label: 'JSON-LD Entity Schema', score: (p.has_json_ld ?? p.hasJsonLd) ? 95 : 25 },
-                { key: 'facts', label: 'Factual & Number Density', score: Math.max(20, total - 4) },
-                { key: 'compare', label: 'Comparison & Pricing Clarity', score: Math.max(20, total - 6) },
-                { key: 'trust', label: 'Trust & Freshness Signals', score: Math.min(100, total + 4) },
+                { key: 'crawl', label: 'Crawl & Structure', score: pct(pl.crawlability, total) },
+                { key: 'answer', label: 'Answer-First Opening', score: pct(pl.answer_first_aeo, total) },
+                { key: 'schema', label: 'JSON-LD Entity Schema', score: pct(pl.schema_markup, hasJsonLd ? 95 : 0) },
+                { key: 'facts', label: 'Factual & Number Density', score: pct(pl.information_gain_geo, total) },
+                { key: 'compare', label: 'Comparison & Pricing Clarity', score: sig.table_count > 0 ? 90 : (sig.numeric_fact_hits > 3 ? 65 : 35) },
+                { key: 'trust', label: 'Trust & Freshness Signals', score: pct(pl.entity_clarity, total) },
               ],
             };
           });
         }
-        saveState(); syncReportInputsFromState(); renderOverview(); renderAuditTable(); renderReport();
-        toast(`Imported ${file.name}`);
+        saveState(); syncReportInputsFromState(); renderBotMatrix(); renderOverview(); renderAuditTable(); renderReport();
+        toast(`Imported ${file.name} (${state.pages.length} real pages)`);
       } catch {
         toast('Could not parse report.json — check JSON syntax');
       }
@@ -1023,6 +1070,7 @@
   auditInput.value = AUDIT_PRESETS.saas.text;
   runLiveAudit();
   renderAuditTable();
+  updateAvgLiftBadge();
   renderRewrite('hero');
   updateSandbox();
   renderBotMatrix();
