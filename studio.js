@@ -983,7 +983,7 @@
         document.getElementById('modal-body').innerHTML = `
           <p style="margin:0;color:var(--text-2);font-size:13px;">${esc(k.desc)}</p>
           <pre class="code-box">${esc(k.snippet)}</pre>
-          ${IS_DEMO ? '<p style="margin:0;font-size:12px;color:#047857;">Full runnable files &amp; source code unlock inside CitePilot v4.0 ($39 Core / $99 Agency).</p>' : ''}
+          ${IS_DEMO ? '<p style="margin:0;font-size:12px;color:#047857;">Full runnable files &amp; source code unlock inside CitePilot v4.0 ($19/mo Core / $49/mo Agency).</p>' : ''}
           <div style="display:flex;justify-content:flex-end;gap:8px;">
             <button type="button" class="btn btn-primary btn-sm" id="modal-copy-btn">Copy</button>
           </div>

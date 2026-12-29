@@ -2,8 +2,10 @@
    DODO PAYMENTS CHECKOUT CONFIG — Paste your 2 public Payment Links here
    (Never paste secret API keys in frontend JavaScript!)
    ===================================================================== */
-const CHECKOUT_CORE_URL = 'https://checkout.dodopayments.com/buy/YOUR-CORE-PRODUCT-ID';
-const CHECKOUT_AGENCY_URL = 'https://checkout.dodopayments.com/buy/YOUR-AGENCY-PRODUCT-ID';
+const CHECKOUT_CORE_MONTHLY = 'https://checkout.dodopayments.com/buy/YOUR-CORE-MONTHLY-ID';
+const CHECKOUT_CORE_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-CORE-YEARLY-ID';
+const CHECKOUT_AGENCY_MONTHLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENCY-MONTHLY-ID';
+const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENCY-YEARLY-ID';
 
 (function () {
   /* ---------- Utilities ---------- */
@@ -37,20 +39,44 @@ const CHECKOUT_AGENCY_URL = 'https://checkout.dodopayments.com/buy/YOUR-AGENCY-P
     return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   }
 
-  /* ---------- Dual Checkout Buttons ---------- */
-  function wireCheckout(id, url, label) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.href = url;
-    if (url.includes('YOUR-')) {
-      el.addEventListener('click', (e) => {
-        e.preventDefault();
-        toast(`${label}: add your live Dodo Payments Payment Link in app.js`);
-      });
-    }
+  /* ---------- Dual Subscription Checkout & Monthly/Yearly Toggle ---------- */
+  let billing = 'monthly';
+  const PLANS = {
+    monthly: {
+      corePrice: '$19', coreTerm: '/month · cancel anytime', coreBtn: 'Start Core — $19/mo', coreUrl: CHECKOUT_CORE_MONTHLY, coreLabel: 'Core ($19/mo)',
+      agencyPrice: '$49', agencyTerm: '/month · commercial license', agencyBtn: 'Start Agency — $49/mo', agencyUrl: CHECKOUT_AGENCY_MONTHLY, agencyLabel: 'Agency ($49/mo)',
+    },
+    yearly: {
+      corePrice: '$15', coreTerm: '/mo ($180 billed yearly)', coreBtn: 'Start Core — $180/yr', coreUrl: CHECKOUT_CORE_YEARLY, coreLabel: 'Core ($180/yr)',
+      agencyPrice: '$39', agencyTerm: '/mo ($468 billed yearly)', agencyBtn: 'Start Agency — $468/yr', agencyUrl: CHECKOUT_AGENCY_YEARLY, agencyLabel: 'Agency ($468/yr)',
+    },
+  };
+  function syncBillingUI() {
+    const p = PLANS[billing];
+    const el = (id) => document.getElementById(id);
+    if (el('price-core')) el('price-core').textContent = p.corePrice;
+    if (el('term-core')) el('term-core').textContent = p.coreTerm;
+    if (el('btn-buy-core')) { el('btn-buy-core').textContent = p.coreBtn; el('btn-buy-core').href = p.coreUrl; }
+    if (el('price-agency')) el('price-agency').textContent = p.agencyPrice;
+    if (el('term-agency')) el('term-agency').textContent = p.agencyTerm;
+    if (el('btn-buy-agency')) { el('btn-buy-agency').textContent = p.agencyBtn; el('btn-buy-agency').href = p.agencyUrl; }
   }
-  wireCheckout('btn-buy-core', CHECKOUT_CORE_URL, 'Core ($39)');
-  wireCheckout('btn-buy-agency', CHECKOUT_AGENCY_URL, 'Agency ($99)');
+  document.getElementById('btn-buy-core')?.addEventListener('click', (e) => {
+    const p = PLANS[billing];
+    if (p.coreUrl.includes('YOUR-')) { e.preventDefault(); toast(p.coreLabel + ': add your live Dodo Payments subscription link in app.js'); }
+  });
+  document.getElementById('btn-buy-agency')?.addEventListener('click', (e) => {
+    const p = PLANS[billing];
+    if (p.agencyUrl.includes('YOUR-')) { e.preventDefault(); toast(p.agencyLabel + ': add your live Dodo Payments subscription link in app.js'); }
+  });
+  document.querySelectorAll('[data-bill]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-bill]').forEach((x) => x.classList.toggle('active', x === btn));
+      billing = btn.dataset.bill;
+      syncBillingUI();
+    });
+  });
+  syncBillingUI();
 
   /* ---------- Hero Instant Fix Prescription ---------- */
   const RX_PRESETS = {
