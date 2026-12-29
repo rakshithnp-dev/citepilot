@@ -1,11 +1,9 @@
-# CitePilot — AI Search Diagnostic & Fix Studio
+# CitePilot
 
-Live site: https://rakshithnp-dev.github.io/citepilot/
-Interactive Studio Demo: https://rakshithnp-dev.github.io/citepilot/product-demo.html?v=9
+Live AI Search (AEO / GEO) diagnostic & fix studio.
 
-Crisp pure-white, mobile-first diagnostic & fix solver for Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO).
-
-- **Hero Instant Fix Prescription** — paste any page to get readiness score, top 3 blockers, and 1 free copy-paste fix
-- **Verified 8-Site Public Benchmark** — real CLI audit run Dec 26, 2026 (15:08 UTC)
-- **4 Free Browser Utilities** — AI `robots.txt`, `/llms.txt`, JSON-LD generator, 6-check quick list
-- **Studio Interactive Demo** — 7 offline workspaces including pure-white print-ready PDF client report
+- **Public site:** https://rakshithnp-dev.github.io/citepilot/
+- **Cloudflare Pages deploy:** Connect this repo (`Build command`: empty, `Output directory`: `/`). Automatically enables the live **`/api/audit?url=https://...`** endpoint via `functions/api/audit.js` (SSRF-safe HTML + 13-bot `robots.txt` + `/llms.txt` check).
+- **AWS Amplify backend override:** Update `auditApiUrl` inside `config.js` to point at your AWS Amplify Lambda Function URL if using the split Cloudflare + Amplify stack.
+- **Interactive Demo:** `/product-demo.html` (safe browser-only preview).
+- **Checkout:** Dodo Payments subscription links configured in `app.js`.

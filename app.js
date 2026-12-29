@@ -194,8 +194,122 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
     document.getElementById('rx-fix-code').textContent = r.fixCode;
   }
 
+  /* ---------- Live URL Audit (Cloudflare Pages /api/audit or AWS Amplify Lambda) ---------- */
+  const liveUrlInput = document.getElementById('rx-live-url');
+  const liveAuditBtn = document.getElementById('btn-rx-live-audit');
+  const liveStatusEl = document.getElementById('rx-live-status');
+  const liveTelemetryEl = document.getElementById('rx-live-telemetry');
+
+  function clearLiveTelemetry() {
+    if (liveTelemetryEl) { liveTelemetryEl.hidden = true; liveTelemetryEl.innerHTML = ''; }
+    if (liveStatusEl) { liveStatusEl.className = 'live-status'; liveStatusEl.textContent = ''; }
+  }
+
+  function renderAuditResult(data) {
+    const circ = 2 * Math.PI * 36;
+    const ring = document.getElementById('rx-ring');
+    const score = Number(data.score) || 0;
+    const color = score >= 75 ? '#047857' : score >= 50 ? '#d97706' : '#e11d48';
+    ring.setAttribute('stroke', color);
+    ring.setAttribute('stroke-dashoffset', String(circ - (score / 100) * circ));
+    document.getElementById('rx-score-num').textContent = score;
+    document.getElementById('rx-word-meta').textContent = `Live HTTP ${data.status_code} · ${data.signals?.word_count ?? 0} words scanned on ${data.domain || data.url}`;
+
+    const vp = document.getElementById('rx-verdict');
+    if (score >= 75) {
+      vp.className = 'verdict-pill v-good'; vp.textContent = 'Citation-Ready';
+      document.getElementById('rx-verdict-title').textContent = 'Strong extractability baseline';
+      document.getElementById('rx-verdict-sub').textContent = 'Keep tracking buyer prompts and tighten remaining gaps.';
+    } else if (score >= 50) {
+      vp.className = 'verdict-pill v-warn'; vp.textContent = 'Needs Fixes';
+      document.getElementById('rx-verdict-title').textContent = 'Key extraction gaps found';
+      document.getElementById('rx-verdict-sub').textContent = 'Apply the live fix below to strengthen AI readability.';
+    } else {
+      vp.className = 'verdict-pill v-bad'; vp.textContent = 'Likely Skipped';
+      document.getElementById('rx-verdict-title').textContent = 'AI engines likely skip this page';
+      document.getElementById('rx-verdict-sub').textContent = 'Fix the real blockers found below right away.';
+    }
+
+    if (liveTelemetryEl) {
+      const schemaTypes = (data.signals?.json_ld_types || []);
+      const botsAllowed = data.robots?.citationBotsAllowed ?? 0;
+      const botsTotal = data.robots?.citationBotsTotal ?? 6;
+      const chips = [
+        { label: `HTTP ${data.status_code}`, cls: data.status_code === 200 ? 'good' : 'warn' },
+        { label: `Citation bots: ${botsAllowed}/${botsTotal}`, cls: botsAllowed === botsTotal ? 'good' : 'warn' },
+        { label: `JSON-LD: ${schemaTypes.length ? schemaTypes.slice(0, 2).join(', ') : 'Missing'}`, cls: schemaTypes.length ? 'good' : 'warn' },
+        { label: `/llms.txt: ${data.llmsTxt?.found ? 'Found' : 'Missing'}`, cls: data.llmsTxt?.found ? 'good' : '' },
+        { label: `Q-headings: ${data.signals?.question_headings ?? 0}`, cls: (data.signals?.question_headings ?? 0) > 0 ? 'good' : 'warn' },
+        { label: `Tables: ${data.signals?.table_count ?? 0}`, cls: (data.signals?.table_count ?? 0) > 0 ? 'good' : '' },
+      ];
+      liveTelemetryEl.innerHTML = chips.map((c) => `<span class="tele-chip ${c.cls}">${esc(c.label)}</span>`).join('');
+      liveTelemetryEl.hidden = false;
+    }
+
+    const blockers = Array.isArray(data.blockers) && data.blockers.length
+      ? data.blockers
+      : [{ sev: 'low', tag: 'PASS', text: 'Core static HTML, metadata, and schema checks look healthy.' }];
+    document.getElementById('rx-blockers').innerHTML = blockers.slice(0, 3).map((b) => `
+      <div class="blocker-item"><span class="sev sev-${esc(b.sev)}">${esc(b.tag)}</span><span>${esc(b.text)}</span></div>
+    `).join('');
+    document.getElementById('rx-fix-label').textContent = data.fixLabel || 'Free Copy-Paste Fix #1';
+    document.getElementById('rx-fix-code').textContent = data.fixCode || '';
+  }
+
+  async function runLiveUrlAudit() {
+    if (!liveUrlInput || !liveAuditBtn || !liveStatusEl) return;
+    let target = liveUrlInput.value.trim();
+    if (!target) {
+      liveStatusEl.className = 'live-status is-err';
+      liveStatusEl.textContent = 'Enter a website URL first (for example: https://stripe.com).';
+      liveUrlInput.focus();
+      return;
+    }
+    if (!/^https?:\/\//i.test(target)) target = `https://${target}`;
+    liveUrlInput.value = target;
+
+    const apiBase = (window.CITEPILOT_CONFIG && window.CITEPILOT_CONFIG.auditApiUrl) || '/api/audit';
+    const endpoint = `${apiBase}${apiBase.includes('?') ? '&' : '?'}url=${encodeURIComponent(target)}`;
+
+    liveAuditBtn.disabled = true;
+    liveAuditBtn.textContent = 'Auditing…';
+    liveStatusEl.className = 'live-status';
+    liveStatusEl.textContent = `Fetching live HTML, robots.txt, and /llms.txt from ${target}…`;
+    document.querySelectorAll('[data-rx-preset]').forEach((x) => x.classList.remove('active'));
+
+    try {
+      const res = await fetch(endpoint, { method: 'GET', headers: { Accept: 'application/json' } });
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error('Live URL audit endpoint is not active on this static host yet. Deploy on Cloudflare Pages (includes /api/audit) or connect the AWS Amplify endpoint — or paste the page HTML below.');
+      }
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error || `Audit failed (HTTP ${res.status}).`);
+      }
+      rxUrl.value = data.url || target;
+      renderAuditResult(data);
+      liveStatusEl.className = 'live-status is-ok';
+      liveStatusEl.textContent = `Live audit complete · ${data.domain} scored ${data.score}/100.`;
+    } catch (err) {
+      liveStatusEl.className = 'live-status is-err';
+      liveStatusEl.textContent = err?.message || 'Could not reach live audit endpoint. Paste your HTML below instead.';
+    } finally {
+      liveAuditBtn.disabled = false;
+      liveAuditBtn.textContent = 'Audit Live URL';
+    }
+  }
+
+  if (liveAuditBtn) liveAuditBtn.addEventListener('click', runLiveUrlAudit);
+  if (liveUrlInput) {
+    liveUrlInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); runLiveUrlAudit(); }
+    });
+  }
+
   document.querySelectorAll('[data-rx-preset]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      clearLiveTelemetry();
       document.querySelectorAll('[data-rx-preset]').forEach((x) => x.classList.toggle('active', x === btn));
       activePreset = btn.dataset.rxPreset;
       rxUrl.value = RX_PRESETS[activePreset].url;
@@ -203,9 +317,9 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
       renderRx();
     });
   });
-  rxText.addEventListener('input', () => { activePreset = 'custom'; renderRx(); });
+  rxText.addEventListener('input', () => { clearLiveTelemetry(); activePreset = 'custom'; renderRx(); });
   document.getElementById('btn-rx-clear').addEventListener('click', () => {
-    activePreset = 'custom'; rxUrl.value = ''; rxText.value = ''; rxText.focus(); renderRx();
+    clearLiveTelemetry(); activePreset = 'custom'; rxUrl.value = ''; rxText.value = ''; rxText.focus(); renderRx();
   });
   document.getElementById('btn-copy-rx-fix').addEventListener('click', () => {
     copy(document.getElementById('rx-fix-code').textContent, 'Free fix copied!');

@@ -216,8 +216,25 @@ code {
 .pill-btn.active { background: var(--emerald); border-color: var(--emerald); color: #ffffff; }
 
 .rx-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-.rx-left { padding: 22px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; }
+.rx-left { padding: 22px; border-right: 1px solid var(--border); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .rx-right { padding: 22px; background: #fbfdfc; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.live-url-row { display: flex; gap: 8px; align-items: stretch; }
+.live-url-row .input { flex: 1 1 auto; min-width: 0; }
+.live-url-row .btn { flex-shrink: 0; white-space: nowrap; }
+.live-status { font-size: 12px; color: var(--ink-3); min-height: 0; line-height: 1.45; }
+.live-status.is-ok { color: #047857; font-weight: 600; }
+.live-status.is-err { color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius-sm); padding: 8px 10px; }
+.rx-divider { display: flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); }
+.rx-divider::before, .rx-divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.live-telemetry { display: flex; flex-wrap: wrap; gap: 6px; }
+.tele-chip { font-size: 11.5px; font-weight: 600; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; padding: 4px 8px; border-radius: 99px; border: 1px solid var(--border); background: #f8fafc; color: var(--ink-2); }
+.tele-chip.good { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.tele-chip.warn { background: #fffbeb; border-color: #fde68a; color: #b45309; }
+@media (max-width: 520px) {
+  .live-url-row { flex-direction: column; }
+  .live-url-row .btn { width: 100%; justify-content: center; }
+}
 
 .field { display: flex; flex-direction: column; gap: 5px; }
 .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
