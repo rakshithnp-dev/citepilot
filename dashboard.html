@@ -54,15 +54,15 @@
   </header>
 
   <main class="dash-wrap">
-    <!-- Unconfigured backend state (shown honestly before Amplify deploy) -->
+    <!-- Unconfigured backend state -->
     <section id="setup-panel" class="dash-card" style="display:none;">
-      <span class="kicker">Setup Required</span>
-      <h2>Connect AWS Amplify Gen 3 to activate Cloud Workspace</h2>
+      <span class="kicker">CitePilot Cloud</span>
+      <h2>Cloud Workspace is finishing setup</h2>
       <p style="font-size:14px;color:var(--ink-2);line-height:1.6;">
-        Your Postgres 17 + RLS migration, Better Auth config, Dodo webhook handler, and gated member download Lambda are all ready in <code>citepilot-backend/</code>. After running <code>aws amplifygen3 deploy</code>, paste your public <code>amplifyBackendUrl</code> and <code>amplifyPublishableKey</code> into <code>config.js</code> to enable real sign-in, saved audit history, prompt tracking, and subscription-gated downloads.
+        Saved audit history, prompt tracking, and subscriber downloads turn on as soon as cloud authentication is connected. In the meantime, you can use the free Live URL Auditor, Personal AI Agents tab, and Studio Demo with no account required.
       </p>
       <div class="dash-row">
-        <a href="login.html" class="btn btn-sm">Preview Login UI</a>
+        <a href="product-demo.html" class="btn btn-sm">Open Studio Demo</a>
         <a href="index.html" class="btn btn-primary btn-sm">Use Free Live Auditor &rarr;</a>
       </div>
     </section>

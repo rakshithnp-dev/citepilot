@@ -35,20 +35,20 @@
         CitePilot
       </a>
       <div class="top-actions">
-        <a href="index.html" class="btn btn-sm">&larr; Back to Site</a>
-        <a href="dashboard.html" class="btn btn-sm btn-primary">Dashboard</a>
+        <a href="index.html" class="btn btn-sm" style="white-space:nowrap;">&larr; Home</a>
+        <a href="dashboard.html" class="btn btn-sm btn-primary" style="white-space:nowrap;">Dashboard</a>
       </div>
     </div>
   </header>
 
   <main class="auth-shell">
     <div class="auth-card">
-      <span class="kicker" style="margin-bottom:10px;">CitePilot Cloud · Amplify Gen 3</span>
+      <span class="kicker" style="margin-bottom:10px;">CitePilot Cloud</span>
       <h1 class="auth-title" id="auth-heading">Sign in to your workspace</h1>
       <p class="auth-sub">Save URL &amp; personal-agent audits, track buyer prompts across sessions, and access active subscriber downloads.</p>
 
       <div id="setup-banner" class="auth-msg is-setup" style="display:none;margin-bottom:14px;">
-        <strong>Backend connection pending:</strong> Auth and Postgres RLS are ready in <code>citepilot-backend/</code>. Once you run <code>aws amplifygen3 deploy</code> and set <code>amplifyBackendUrl</code> + <code>amplifyPublishableKey</code> in <code>config.js</code>, live signup and sign-in turn on automatically.
+        <strong>Cloud accounts launching shortly.</strong> While cloud sign-in finishes connecting, the live URL auditor, Personal AI Agents tab, and Studio Demo are completely free to use with no account needed.
       </div>
 
       <div class="auth-tabs" role="tablist">
@@ -102,7 +102,9 @@
       if (!api.isConfigured()) {
         setupBanner.style.display = 'block';
         submitBtn.disabled = true;
-        submitBtn.textContent = 'Connect Amplify Backend First';
+        submitBtn.textContent = 'Sign-In Launching Soon';
+        submitBtn.style.opacity = '0.6';
+        submitBtn.style.cursor = 'not-allowed';
       } else {
         api.getSession().then((s) => {
           if (s && s.user) window.location.replace('dashboard.html');
