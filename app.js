@@ -199,9 +199,14 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
   const liveAuditBtn = document.getElementById('btn-rx-live-audit');
   const liveStatusEl = document.getElementById('rx-live-status');
   const liveTelemetryEl = document.getElementById('rx-live-telemetry');
+  const agentBoxEl = document.getElementById('rx-agent-box');
+  const agentScoreEl = document.getElementById('rx-agent-score');
+  const agentChipsEl = document.getElementById('rx-agent-chips');
+  const agentNoteEl = document.getElementById('rx-agent-note');
 
   function clearLiveTelemetry() {
     if (liveTelemetryEl) { liveTelemetryEl.hidden = true; liveTelemetryEl.innerHTML = ''; }
+    if (agentBoxEl) { agentBoxEl.hidden = true; agentBoxEl.className = 'agent-readiness-box'; }
     if (liveStatusEl) { liveStatusEl.className = 'live-status'; liveStatusEl.textContent = ''; }
   }
 
@@ -244,6 +249,30 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
       ];
       liveTelemetryEl.innerHTML = chips.map((c) => `<span class="tele-chip ${c.cls}">${esc(c.label)}</span>`).join('');
       liveTelemetryEl.hidden = false;
+    }
+
+    if (agentBoxEl && data.agentReadiness) {
+      const ar = data.agentReadiness;
+      const s = ar.signals || {};
+      agentScoreEl.textContent = String(ar.score ?? 0);
+      agentBoxEl.className = 'agent-readiness-box' + (ar.score >= 75 ? '' : ar.score >= 50 ? ' is-warn' : ' is-bad');
+      const captchas = s.captcha_detected || [];
+      const aChips = [
+        { label: s.isEmptySpaShell ? 'JS-only SPA shell' : 'Plain HTML OK', cls: s.isEmptySpaShell ? 'bad' : 'good' },
+        { label: captchas.length ? `CAPTCHA: ${captchas[0]}` : 'Zero browse CAPTCHA', cls: captchas.length ? 'bad' : 'good' },
+        { label: s.hasPriceText ? 'Price in HTML' : 'No price signal', cls: s.hasPriceText ? 'good' : 'warn' },
+        {
+          label: s.forms_fields_total ? `Form labels: ${s.forms_fields_labeled}/${s.forms_fields_total}` : 'No forms on page',
+          cls: s.forms_fields_total ? (s.forms_fields_labeled === s.forms_fields_total ? 'good' : 'warn') : '',
+        },
+        { label: `agent-card.json: ${data.agentCard?.found ? 'Found' : 'Optional'}`, cls: data.agentCard?.found ? 'good' : '' },
+      ];
+      agentChipsEl.innerHTML = aChips.map((c) => `<span class="tele-chip ${c.cls}">${esc(c.label)}</span>`).join('');
+      const topAgentBlocker = (ar.blockers || [])[0];
+      agentNoteEl.textContent = topAgentBlocker
+        ? `Top note: ${topAgentBlocker.text}`
+        : 'Ready for personal agents — keep CAPTCHAs off browse/pricing pages and verify signed agents in your CDN.';
+      agentBoxEl.hidden = false;
     }
 
     const blockers = Array.isArray(data.blockers) && data.blockers.length
@@ -367,11 +396,12 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
   const BOTS = [
     ['Googlebot', 'search', true], ['Bingbot', 'search', true],
     ['OAI-SearchBot', 'search', true], ['Claude-SearchBot', 'search', true],
-    ['PerplexityBot', 'search', true], ['ChatGPT-User', 'fetch', true],
-    ['Claude-User', 'fetch', true], ['GPTBot', 'train', false],
-    ['ClaudeBot', 'train', false], ['Google-Extended', 'train', false],
-    ['Applebot-Extended', 'train', false], ['meta-externalagent', 'train', false],
-    ['CCBot', 'train', false],
+    ['PerplexityBot', 'search', true], ['xAI-SearchBot', 'search', true],
+    ['ChatGPT-User', 'fetch', true], ['Claude-User', 'fetch', true],
+    ['meta-externalfetcher', 'fetch', true], ['Google-Agent', 'fetch', true],
+    ['GPTBot', 'train', false], ['ClaudeBot', 'train', false],
+    ['Google-Extended', 'train', false], ['Applebot-Extended', 'train', false],
+    ['meta-externalagent', 'train', false], ['CCBot', 'train', false],
   ].map(([tok, cat, allow]) => ({ tok, cat, allow }));
 
   function renderFreeBots() {
@@ -384,7 +414,7 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
     document.querySelectorAll('[data-fb]').forEach((sw) => {
       sw.addEventListener('click', () => { BOTS[sw.dataset.fb].allow = !BOTS[sw.dataset.fb].allow; renderFreeBots(); });
     });
-    const out = ['# CitePilot robots.txt — Late-2026 AI Crawler Policy', 'User-agent: *', 'Allow: /', ''];
+    const out = ['# CitePilot robots.txt — Late-2026 AI Crawler Policy', '# Note: Personal browser agents (Muse, Dots, Grok Bot, Instinct) generally ignore robots.txt.', 'User-agent: *', 'Allow: /', ''];
     BOTS.forEach((b) => { out.push(`User-agent: ${b.tok}`, b.allow ? 'Allow: /' : 'Disallow: /', ''); });
     out.push('Sitemap: https://yourdomain.com/sitemap.xml');
     document.getElementById('free-rtxt-out').textContent = out.join('\n');
@@ -400,6 +430,83 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
   document.getElementById('btn-copy-rtxt').addEventListener('click', () => copy(document.getElementById('free-rtxt-out').textContent, 'robots.txt copied'));
   document.getElementById('btn-dl-rtxt').addEventListener('click', () => download('robots.txt', document.getElementById('free-rtxt-out').textContent, 'text/plain'));
   renderFreeBots();
+
+  // Personal AI Agents matrix + config generator
+  const AGENT_ROWS = [
+    { name: 'Meta Muse', maker: 'Meta', token: 'muse-', status: 'Reported', signed: 'Not documented', ip: 'No', control: 'Verified bot rules + plain HTML & Link checkout' },
+    { name: 'OpenAI Dots', maker: 'OpenAI', token: 'None (Chrome)', status: 'None', signed: 'Signature-Agent: chatgpt.com', ip: 'No', control: 'Cloudflare detection ID 129220581 / Web Bot Auth' },
+    { name: 'Grok Bot', maker: 'xAI', token: 'GrokAgent', status: 'Reported', signed: 'Yes (Cloudflare Radar)', ip: 'Account team', control: 'Separate from GrokBot / xAI-SearchBot crawlers' },
+    { name: 'Google-Agent', maker: 'Google', token: 'Google-Agent', status: 'Official', signed: 'Not documented', ip: 'Yes (JSON)', control: 'Verify user-triggered-agents.json; ignores robots.txt' },
+    { name: 'Instinct', maker: 'Spear Street', token: 'None documented', status: 'None', signed: 'None documented', ip: 'No', control: 'Plain HTML, zero browse CAPTCHA & action rate limits' },
+    { name: 'Hark Agent', maker: 'Hark Labs', token: 'HarkBot/1.0', status: 'Official', signed: 'Ed25519 Web Bot Auth', ip: 'Yes (JSON)', control: 'Verify RFC 9421 signature or harkbot.json' },
+  ];
+  const agTbody = document.getElementById('personal-agents-tbody');
+  if (agTbody) {
+    agTbody.innerHTML = AGENT_ROWS.map((a) => {
+      const bCls = a.status === 'Official' ? 'badge-official' : a.status === 'Reported' ? 'badge-reported' : 'badge-none';
+      return `<tr>
+        <td><strong>${esc(a.name)}</strong></td>
+        <td>${esc(a.maker)}</td>
+        <td><code>${esc(a.token)}</code> <span class="${bCls}">${esc(a.status)}</span></td>
+        <td>${esc(a.signed)}</td>
+        <td>${esc(a.ip)}</td>
+        <td>${esc(a.control)}</td>
+      </tr>`;
+    }).join('');
+  }
+  let aPreset = 'cloudflare';
+  function renderAgentCfg() {
+    const outEl = document.getElementById('free-agent-out');
+    const lblEl = document.getElementById('agent-out-label');
+    if (!outEl || !lblEl) return;
+    const domain = (document.getElementById('ag-domain')?.value.trim() || 'yourdomain.com').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    const name = document.getElementById('ag-name')?.value.trim() || 'Acme Cloud';
+    const desc = document.getElementById('ag-desc')?.value.trim() || 'Clear offer, plain-HTML pricing, and instant quote form.';
+    if (aPreset === 'nginx') {
+      lblEl.textContent = 'Nginx Personal Agent Log Format';
+      outEl.textContent = `# Log named agents & cryptographic Signature-Agent headers\nlog_format ai_agents '$remote_addr [$time_local] "$request" $status '\n  '"$http_user_agent" sig_agent="$http_signature_agent"';\n\naccess_log /var/log/nginx/ai-agents.log ai_agents;\n\n# Quick grep for Muse, Grok Bot, Google-Agent, Hark & user fetchers:\ngrep -iE "muse-|grokagent|google-agent|harkbot|chatgpt-user|claude-user" \\\n  /var/log/nginx/ai-agents.log | tail -200\n\n# Note: Instinct sends no token or signature — measure by ASN / checkout flow.`;
+    } else if (aPreset === 'agentcard') {
+      lblEl.textContent = '/.well-known/agent-card.json';
+      outEl.textContent = JSON.stringify({
+        name,
+        description: desc,
+        url: `https://${domain}/`,
+        provider: { organization: name, url: `https://${domain}/` },
+        documentationUrl: `https://${domain}/docs`,
+        capabilities: { streaming: false, pushNotifications: false },
+        skills: [
+          {
+            id: 'pricing-and-overview',
+            name: 'Pricing & Product Summary',
+            description: `Plain-HTML overview and pricing for ${name}.`,
+            tags: ['pricing', 'specs', 'contact'],
+          },
+        ],
+      }, null, 2);
+    } else {
+      lblEl.textContent = 'Cloudflare WAF & Friction Policy';
+      outEl.textContent = `# Personal AI Agent Policy for ${domain}\n# 1) Allow verified OpenAI Dots (ChatGPT Agent) in Cloudflare WAF:\n#    Expression: (cf.bot_management.detection_ids any in {129220581})\n#    Action: Skip managed challenge on /, /pricing, /services, /docs\n#\n# 2) Keep Turnstile / CAPTCHAs OFF browse & pricing pages:\n#    Apply challenges strictly to: /signup, /login, /coupons, /reviews\n#\n# 3) Protect anonymous agents (Instinct, laptop browsers) with rate limits:\n#    - POST /api/lead: 10 req / min / IP\n#    - POST /api/checkout: 5 req / min / session\n#\n# 4) Verify Google-Agent IPs against:\n#    https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json`;
+    }
+  }
+  document.querySelectorAll('[data-apreset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('[data-apreset]').forEach((x) => x.classList.toggle('active', x === btn));
+      aPreset = btn.dataset.apreset;
+      renderAgentCfg();
+    });
+  });
+  ['ag-domain', 'ag-name', 'ag-desc'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', renderAgentCfg);
+  });
+  const btnCopyAg = document.getElementById('btn-copy-agentcfg');
+  if (btnCopyAg) btnCopyAg.addEventListener('click', () => copy(document.getElementById('free-agent-out').textContent, 'Agent config copied'));
+  const btnDlAg = document.getElementById('btn-dl-agentcfg');
+  if (btnDlAg) btnDlAg.addEventListener('click', () => {
+    const fname = aPreset === 'agentcard' ? 'agent-card.json' : aPreset === 'nginx' ? 'ai-agents-nginx.conf' : 'cloudflare-agent-policy.txt';
+    download(fname, document.getElementById('free-agent-out').textContent, aPreset === 'agentcard' ? 'application/json' : 'text/plain');
+  });
+  renderAgentCfg();
 
   // llms.txt tool
   function renderLlms() {
