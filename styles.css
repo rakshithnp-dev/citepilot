@@ -276,9 +276,9 @@ code {
   color: var(--ink-2);
   line-height: 1.5;
 }
-.badge-official { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
-.badge-reported { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
-.badge-none { display: inline-block; font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
+.badge-official { display: inline-block; white-space: nowrap; font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: var(--emerald-soft); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.badge-reported { display: inline-block; white-space: nowrap; font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-border); }
+.badge-none { display: inline-block; white-space: nowrap; font-family: var(--font-mono); font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }
 @media (max-width: 820px) {
   .agent-gen-grid { grid-template-columns: 1fr; }
 }

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Workspace — CitePilot</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <style>
+    .dash-wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 72px; display: flex; flex-direction: column; gap: 24px; }
+    .dash-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 18px; }
+    .dash-head h1 { font-family: var(--font-serif); font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 500; letter-spacing: -0.025em; }
+    .dash-meta { font-family: var(--font-mono); font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+    .plan-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+    .plan-cell { background: #fff; padding: 18px 20px; }
+    .plan-cell label { display: block; font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); margin-bottom: 6px; }
+    .plan-cell strong { font-family: var(--font-serif); font-size: 24px; font-weight: 500; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .dash-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .dash-card h2 { font-family: var(--font-serif); font-size: 1.45rem; font-weight: 500; letter-spacing: -0.02em; }
+    .dash-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .dash-row .input { flex: 1 1 260px; }
+    .gate-banner { background: #fffbeb; border: 1px solid #fde68a; border-left: 3px solid #b45309; color: #78350f; border-radius: 4px; padding: 14px 16px; font-size: 13.5px; line-height: 1.5; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .status-pill { font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border-radius: 3px; border: 1px solid var(--border); }
+    .status-active { background: var(--emerald-soft); border-color: var(--emerald-border); color: var(--emerald); }
+    .status-locked { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+    .dash-status { font-size: 12.5px; color: var(--ink-3); }
+    .dash-status.is-err { color: #be123c; }
+    .dash-status.is-ok { color: var(--emerald); font-weight: 600; }
+    select.input { min-width: 140px; flex: 0 0 auto; }
+    @media (max-width: 760px) {
+      .plan-grid { grid-template-columns: 1fr; }
+      .dash-wrap { padding: 20px 16px 56px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        CitePilot Cloud
+      </a>
+      <div class="top-actions">
+        <a href="product-demo.html" class="btn btn-sm btn-demo-nav">Offline Studio</a>
+        <a href="index.html#pricing" class="btn btn-sm">Pricing</a>
+        <button type="button" class="btn btn-sm" id="btn-signout" style="display:none;">Sign Out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="dash-wrap">
+    <!-- Unconfigured backend state (shown honestly before Amplify deploy) -->
+    <section id="setup-panel" class="dash-card" style="display:none;">
+      <span class="kicker">Setup Required</span>
+      <h2>Connect AWS Amplify Gen 3 to activate Cloud Workspace</h2>
+      <p style="font-size:14px;color:var(--ink-2);line-height:1.6;">
+        Your Postgres 17 + RLS migration, Better Auth config, Dodo webhook handler, and gated member download Lambda are all ready in <code>citepilot-backend/</code>. After running <code>aws amplifygen3 deploy</code>, paste your public <code>amplifyBackendUrl</code> and <code>amplifyPublishableKey</code> into <code>config.js</code> to enable real sign-in, saved audit history, prompt tracking, and subscription-gated downloads.
+      </p>
+      <div class="dash-row">
+        <a href="login.html" class="btn btn-sm">Preview Login UI</a>
+        <a href="index.html" class="btn btn-primary btn-sm">Use Free Live Auditor &rarr;</a>
+      </div>
+    </section>
+
+    <!-- Authenticated workspace -->
+    <div id="app-panel" style="display:none;flex-direction:column;gap:22px;">
+      <div class="dash-head">
+        <div>
+          <span class="kicker">Authenticated Workspace · Postgres RLS</span>
+          <h1 id="dash-greeting">Welcome back</h1>
+          <div class="dash-meta" id="dash-email">—</div>
+        </div>
+        <div class="dash-row">
+          <span class="status-pill" id="dash-plan-pill">FREE</span>
+          <a href="#" class="btn btn-sm" id="btn-billing-portal" style="display:none;" target="_blank" rel="noopener">Manage Billing</a>
+        </div>
+      </div>
+
+      <div id="upgrade-banner" class="gate-banner" style="display:none;">
+        <div>
+          <strong>Subscription inactive — downloads &amp; updates locked.</strong>
+          If you already subscribed via Dodo Payments using this exact email, click <em>Refresh Plan</em>. Otherwise upgrade to unlock gated Core/Agency downloads and monthly updates.
+        </div>
+        <div class="dash-row">
+          <button type="button" class="btn btn-sm" id="btn-refresh-plan">Refresh Plan</button>
+          <a href="index.html#pricing" class="btn btn-primary btn-sm">Upgrade — $19/mo</a>
+        </div>
+      </div>
+
+      <section class="plan-grid">
+        <div class="plan-cell"><label>Active Plan</label><strong id="kpi-plan">Free</strong></div>
+        <div class="plan-cell"><label>Saved Audits</label><strong id="kpi-audits">0</strong></div>
+        <div class="plan-cell"><label>Tracked Prompts</label><strong id="kpi-prompts">0</strong></div>
+      </section>
+
+      <!-- Subscriber Downloads (server-verified active subscription) -->
+      <section class="dash-card" id="downloads-card">
+        <div class="dash-row" style="justify-content:space-between;">
+          <div>
+            <h2>Subscriber Toolkit Releases</h2>
+            <p style="font-size:13px;color:var(--ink-3);">Presigned links expire in 5 minutes and automatically lock when a subscription is cancelled, paused, or refunded.</p>
+          </div>
+          <div class="dash-row">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-dl-core">Download Core ZIP (27 files)</button>
+            <button type="button" class="btn btn-dark btn-sm" id="btn-dl-agency">Download Agency ZIP (33 files)</button>
+          </div>
+        </div>
+        <div class="dash-status" id="dl-status"></div>
+      </section>
+
+      <!-- Run & Save Live URL Audit -->
+      <section class="dash-card">
+        <h2>Run &amp; Save Live Audit</h2>
+        <p style="font-size:13px;color:var(--ink-3);">Audits AEO/GEO extractability plus Personal AI Agent Readiness (Muse, Dots, Grok Bot, Google-Agent, Instinct) and saves the snapshot privately to your account.</p>
+        <div class="dash-row">
+          <input class="input" id="save-audit-url" type="url" placeholder="https://yourdomain.com" />
+          <button type="button" class="btn btn-primary" id="btn-run-save-audit">Audit &amp; Save</button>
+        </div>
+        <div class="dash-status" id="audit-status"></div>
+        <div class="table-card" style="margin:0;">
+          <div class="table-scroll">
+            <table class="data-table" style="min-width:600px;">
+              <thead>
+                <tr><th>Domain</th><th>AEO Score</th><th>Agent Score</th><th>HTTP</th><th>Saved</th><th></th></tr>
+              </thead>
+              <tbody id="audits-tbody"><tr><td colspan="6" style="color:var(--ink-3);">No saved audits yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tracked Buyer Prompts -->
+      <section class="dash-card">
+        <h2>AI Search &amp; Personal Agent Prompt Tracker</h2>
+        <div class="dash-row">
+          <input class="input" id="new-prompt-text" type="text" placeholder="e.g. best SOC 2 automation tool for seed-stage startups" />
+          <select class="input" id="new-prompt-engine" aria-label="Target AI engine">
+            <option value="chatgpt">ChatGPT</option>
+            <option value="perplexity">Perplexity</option>
+            <option value="ai_overviews">Google AI Overviews</option>
+            <option value="gemini">Gemini</option>
+            <option value="muse">Meta Muse</option>
+            <option value="dots">OpenAI Dots</option>
+            <option value="grok_bot">Grok Bot</option>
+            <option value="instinct">Instinct</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="btn-add-prompt">Add Prompt</button>
+        </div>
+        <div class="dash-status" id="prompt-status"></div>
+        <div class="table-card" style="margin:0;">
+          <div class="table-scroll">
+            <table class="data-table" style="min-width:640px;">
+              <thead>
+                <tr><th>Prompt</th><th>Engine / Agent</th><th>Status</th><th>Updated</th><th></th></tr>
+              </thead>
+              <tbody id="prompts-tbody"><tr><td colspan="5" style="color:var(--ink-3);">No prompts tracked yet.</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="config.js?v=3"></script>
+  <script src="auth-client.js?v=1"></script>
+  <script>
+    (function () {
+      const api = window.CitePilotAuth;
+      const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+      if (!api.isConfigured()) {
+        document.getElementById('setup-panel').style.display = 'flex';
+        return;
+      }
+
+      const appPanel = document.getElementById('app-panel');
+      const btnSignOut = document.getElementById('btn-signout');
+      const dlStatus = document.getElementById('dl-status');
+      const auditStatus = document.getElementById('audit-status');
+      const promptStatus = document.getElementById('prompt-status');
+
+      function setStatus(el, kind, msg) {
+        el.className = 'dash-status' + (kind === 'ok' ? ' is-ok' : kind === 'err' ? ' is-err' : '');
+        el.textContent = msg;
+      }
+
+      function renderProfile(profile, sessionUser) {
+        const plan = (profile?.plan || 'free').toLowerCase();
+        const status = (profile?.subscription_status || 'inactive').toLowerCase();
+        const isActive = status === 'active' && (plan === 'core' || plan === 'agency');
+        document.getElementById('dash-greeting').textContent = sessionUser?.name ? `Welcome, ${sessionUser.name}` : 'Welcome back';
+        document.getElementById('dash-email').textContent = profile?.email || sessionUser?.email || '';
+        document.getElementById('kpi-plan').textContent = isActive ? `${plan.toUpperCase()} (${profile.billing_cycle || 'active'})` : 'Free';
+        const pill = document.getElementById('dash-plan-pill');
+        pill.textContent = isActive ? `${plan.toUpperCase()} · ACTIVE` : `${plan.toUpperCase()} · ${status.toUpperCase()}`;
+        pill.className = 'status-pill ' + (isActive ? 'status-active' : 'status-locked');
+        document.getElementById('upgrade-banner').style.display = isActive ? 'none' : 'flex';
+        document.getElementById('btn-dl-core').disabled = !isActive;
+        document.getElementById('btn-dl-agency').disabled = !(isActive && plan === 'agency');
+        const portalUrl = api.cfg().portalUrl;
+        const portalBtn = document.getElementById('btn-billing-portal');
+        if (portalUrl) { portalBtn.href = portalUrl; portalBtn.style.display = 'inline-flex'; }
+      }
+
+      async function loadAudits() {
+        const rows = await api.listAudits(30);
+        document.getElementById('kpi-audits').textContent = String(rows.length);
+        const tb = document.getElementById('audits-tbody');
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="6" style="color:var(--ink-3);">No saved audits yet.</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map((r) => `<tr>
+          <td><strong>${esc(r.domain)}</strong></td>
+          <td class="tabular"><strong>${esc(r.score)}</strong>/100</td>
+          <td class="tabular">${r.agent_score != null ? `<strong>${esc(r.agent_score)}</strong>/100` : '—'}</td>
+          <td class="tabular">${esc(r.status_code ?? '—')}</td>
+          <td style="font-size:12px;color:var(--ink-3);">${esc(new Date(r.created_at).toLocaleDateString())}</td>
+          <td><button type="button" class="btn btn-sm" data-del-audit="${esc(r.id)}">Delete</button></td>
+        </tr>`).join('');
+        tb.querySelectorAll('[data-del-audit]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            try { await api.deleteAudit(b.dataset.delAudit); await loadAudits(); } catch (e) { setStatus(auditStatus, 'err', e.message); }
+          });
+        });
+      }
+
+      async function loadPrompts() {
+        const rows = await api.listPrompts();
+        document.getElementById('kpi-prompts').textContent = String(rows.length);
+        const tb = document.getElementById('prompts-tbody');
+        if (!rows.length) {
+          tb.innerHTML = '<tr><td colspan="5" style="color:var(--ink-3);">No prompts tracked yet.</td></tr>';
+          return;
+        }
+        tb.innerHTML = rows.map((p) => `<tr>
+          <td>${esc(p.prompt_text)}</td>
+          <td><code>${esc(p.engine)}</code></td>
+          <td>
+            <select class="input" data-prompt-status="${esc(p.id)}" style="padding:4px 8px;font-size:12px;">
+              ${['untested', 'cited', 'mentioned', 'absent'].map((st) => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </td>
+          <td style="font-size:12px;color:var(--ink-3);">${p.last_checked_at ? esc(new Date(p.last_checked_at).toLocaleDateString()) : '—'}</td>
+          <td><button type="button" class="btn btn-sm" data-del-prompt="${esc(p.id)}">Delete</button></td>
+        </tr>`).join('');
+        tb.querySelectorAll('[data-prompt-status]').forEach((sel) => {
+          sel.addEventListener('change', async () => {
+            try { await api.updatePromptStatus(sel.dataset.promptStatus, sel.value); setStatus(promptStatus, 'ok', 'Status updated.'); } catch (e) { setStatus(promptStatus, 'err', e.message); }
+          });
+        });
+        tb.querySelectorAll('[data-del-prompt]').forEach((b) => {
+          b.addEventListener('click', async () => {
+            try { await api.deletePrompt(b.dataset.delPrompt); await loadPrompts(); } catch (e) { setStatus(promptStatus, 'err', e.message); }
+          });
+        });
+      }
+
+      async function boot() {
+        const session = await api.getSession();
+        if (!session || !session.user) {
+          window.location.replace('login.html');
+          return;
+        }
+        appPanel.style.display = 'flex';
+        btnSignOut.style.display = 'inline-flex';
+        try { await api.ensureProfile(); } catch { /* ignore if already created */ }
+        const profile = await api.getProfile();
+        renderProfile(profile, session.user);
+        await Promise.all([loadAudits(), loadPrompts()]);
+
+        btnSignOut.addEventListener('click', async () => {
+          await api.signOut();
+          window.location.replace('login.html');
+        });
+        document.getElementById('btn-refresh-plan').addEventListener('click', async () => {
+          try { await api.ensureProfile(); const p = await api.getProfile(); renderProfile(p, session.user); } catch (e) { setStatus(dlStatus, 'err', e.message); }
+        });
+        document.getElementById('btn-dl-core').addEventListener('click', async () => {
+          try {
+            setStatus(dlStatus, '', 'Requesting presigned Core download…');
+            const d = await api.getMemberDownload('core');
+            window.open(d.download_url, '_blank', 'noopener');
+            setStatus(dlStatus, 'ok', `Link opened (valid ${d.expires_in_seconds}s).`);
+          } catch (e) { setStatus(dlStatus, 'err', e.message); }
+        });
+        document.getElementById('btn-dl-agency').addEventListener('click', async () => {
+          try {
+            setStatus(dlStatus, '', 'Requesting presigned Agency download…');
+            const d = await api.getMemberDownload('agency');
+            window.open(d.download_url, '_blank', 'noopener');
+            setStatus(dlStatus, 'ok', `Link opened (valid ${d.expires_in_seconds}s).`);
+          } catch (e) { setStatus(dlStatus, 'err', e.message); }
+        });
+        document.getElementById('btn-run-save-audit').addEventListener('click', async () => {
+          const url = document.getElementById('save-audit-url').value.trim();
+          if (!url) return setStatus(auditStatus, 'err', 'Enter a website URL first.');
+          try {
+            setStatus(auditStatus, '', `Auditing & saving ${url}…`);
+            const res = await api.runAndSaveAudit(url);
+            setStatus(auditStatus, 'ok', `Saved ${res.domain} — AEO ${res.score}/100 · Agent ${res.agentReadiness?.score ?? '—'}/100.`);
+            document.getElementById('save-audit-url').value = '';
+            await loadAudits();
+          } catch (e) { setStatus(auditStatus, 'err', e.message); }
+        });
+        document.getElementById('btn-add-prompt').addEventListener('click', async () => {
+          const prompt_text = document.getElementById('new-prompt-text').value.trim();
+          const engine = document.getElementById('new-prompt-engine').value;
+          if (prompt_text.length < 3) return setStatus(promptStatus, 'err', 'Enter a buyer prompt (3+ characters).');
+          try {
+            await api.addPrompt({ prompt_text, engine });
+            document.getElementById('new-prompt-text').value = '';
+            setStatus(promptStatus, 'ok', 'Prompt saved.');
+            await loadPrompts();
+          } catch (e) { setStatus(promptStatus, 'err', e.message); }
+        });
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — CitePilot Cloud</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23047857'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23fff' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2.5' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=11" />
+  <style>
+    .auth-shell { max-width: 440px; margin: 56px auto 72px; padding: 0 20px; }
+    .auth-card { background: #fff; border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 28px; box-shadow: var(--shadow-md); }
+    .auth-title { font-family: var(--font-serif); font-size: 2rem; font-weight: 500; letter-spacing: -0.025em; line-height: 1.1; margin-bottom: 8px; }
+    .auth-sub { font-size: 14px; color: var(--ink-3); margin-bottom: 20px; line-height: 1.5; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--bg-subtle); border: 1px solid var(--border); padding: 4px; border-radius: 6px; margin-bottom: 18px; }
+    .auth-tab { border: 0; background: transparent; padding: 8px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--ink-3); border-radius: 4px; cursor: pointer; }
+    .auth-tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+    .auth-form { display: flex; flex-direction: column; gap: 13px; }
+    .auth-msg { font-size: 12.5px; padding: 10px 12px; border-radius: 6px; line-height: 1.45; display: none; }
+    .auth-msg.is-err { display: block; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+    .auth-msg.is-ok { display: block; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+    .auth-msg.is-setup { display: block; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+    .auth-foot { margin-top: 16px; font-size: 12px; color: var(--ink-3); text-align: center; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+        </span>
+        CitePilot
+      </a>
+      <div class="top-actions">
+        <a href="index.html" class="btn btn-sm">&larr; Back to Site</a>
+        <a href="dashboard.html" class="btn btn-sm btn-primary">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="auth-shell">
+    <div class="auth-card">
+      <span class="kicker" style="margin-bottom:10px;">CitePilot Cloud · Amplify Gen 3</span>
+      <h1 class="auth-title" id="auth-heading">Sign in to your workspace</h1>
+      <p class="auth-sub">Save URL &amp; personal-agent audits, track buyer prompts across sessions, and access active subscriber downloads.</p>
+
+      <div id="setup-banner" class="auth-msg is-setup" style="display:none;margin-bottom:14px;">
+        <strong>Backend connection pending:</strong> Auth and Postgres RLS are ready in <code>citepilot-backend/</code>. Once you run <code>aws amplifygen3 deploy</code> and set <code>amplifyBackendUrl</code> + <code>amplifyPublishableKey</code> in <code>config.js</code>, live signup and sign-in turn on automatically.
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" class="auth-tab active" data-mode="signin">Sign In</button>
+        <button type="button" class="auth-tab" data-mode="signup">Create Account</button>
+      </div>
+
+      <div id="auth-msg" class="auth-msg" role="status" aria-live="polite"></div>
+
+      <form id="auth-form" class="auth-form" style="margin-top:12px;">
+        <div class="field" id="name-field" style="display:none;">
+          <label for="auth-name">Full Name</label>
+          <input class="input" id="auth-name" type="text" autocomplete="name" placeholder="Alex Rivera" />
+        </div>
+        <div class="field">
+          <label for="auth-email">Work Email</label>
+          <input class="input" id="auth-email" type="email" autocomplete="email" placeholder="you@company.com" required />
+        </div>
+        <div class="field">
+          <label for="auth-password">Password</label>
+          <input class="input" id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg btn-block" id="auth-submit">Sign In</button>
+      </form>
+
+      <p class="auth-foot">
+        Already paid via Dodo Payments? Create an account with the <strong>same checkout email</strong> and your active Core or Agency plan links automatically.
+      </p>
+    </div>
+  </main>
+
+  <script src="config.js?v=3"></script>
+  <script src="auth-client.js?v=1"></script>
+  <script>
+    (function () {
+      const api = window.CitePilotAuth;
+      const form = document.getElementById('auth-form');
+      const heading = document.getElementById('auth-heading');
+      const nameField = document.getElementById('name-field');
+      const submitBtn = document.getElementById('auth-submit');
+      const pwInput = document.getElementById('auth-password');
+      const msgEl = document.getElementById('auth-msg');
+      const setupBanner = document.getElementById('setup-banner');
+      let mode = 'signin';
+
+      function showMsg(kind, text) {
+        msgEl.className = 'auth-msg ' + (kind === 'ok' ? 'is-ok' : 'is-err');
+        msgEl.textContent = text;
+      }
+
+      if (!api.isConfigured()) {
+        setupBanner.style.display = 'block';
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Connect Amplify Backend First';
+      } else {
+        api.getSession().then((s) => {
+          if (s && s.user) window.location.replace('dashboard.html');
+        });
+      }
+
+      document.querySelectorAll('.auth-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.auth-tab').forEach((t) => t.classList.toggle('active', t === tab));
+          mode = tab.dataset.mode;
+          msgEl.className = 'auth-msg';
+          if (mode === 'signup') {
+            heading.textContent = 'Create your account';
+            nameField.style.display = 'flex';
+            pwInput.setAttribute('autocomplete', 'new-password');
+            if (api.isConfigured()) submitBtn.textContent = 'Create Account';
+          } else {
+            heading.textContent = 'Sign in to your workspace';
+            nameField.style.display = 'none';
+            pwInput.setAttribute('autocomplete', 'current-password');
+            if (api.isConfigured()) submitBtn.textContent = 'Sign In';
+          }
+        });
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!api.isConfigured()) return;
+        const email = document.getElementById('auth-email').value.trim();
+        const password = pwInput.value;
+        const name = document.getElementById('auth-name').value.trim();
+        submitBtn.disabled = true;
+        const orig = submitBtn.textContent;
+        submitBtn.textContent = mode === 'signup' ? 'Creating account…' : 'Signing in…';
+        try {
+          if (mode === 'signup') {
+            await api.signUp({ name, email, password });
+            showMsg('ok', 'Account created! Redirecting to your dashboard…');
+          } else {
+            await api.signIn({ email, password });
+            showMsg('ok', 'Signed in! Redirecting…');
+          }
+          setTimeout(() => { window.location.href = 'dashboard.html'; }, 350);
+        } catch (err) {
+          showMsg('err', err?.message || 'Authentication failed.');
+          submitBtn.disabled = false;
+          submitBtn.textContent = orig;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
