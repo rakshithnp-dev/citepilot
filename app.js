@@ -281,7 +281,7 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
       const res = await fetch(endpoint, { method: 'GET', headers: { Accept: 'application/json' } });
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
-        throw new Error('Live URL audit endpoint is not active on this static host yet. Deploy on Cloudflare Pages (includes /api/audit) or connect the AWS Amplify endpoint — or paste the page HTML below.');
+        throw new Error('Live URL auditing is temporarily unavailable. Paste your page HTML below for an instant score.');
       }
       const data = await res.json();
       if (!res.ok || data.error) {
