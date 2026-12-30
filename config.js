@@ -8,7 +8,7 @@
 const IS_GITHUB_PAGES = typeof location !== 'undefined' && /\.github\.io$/i.test(location.hostname);
 
 window.CITEPILOT_CONFIG = {
-  auditApiUrl: IS_GITHUB_PAGES ? 'https://citepilot-7vn.pages.dev/api/audit' : '/api/audit',
+  auditApiUrl: IS_GITHUB_PAGES ? 'https://citepilot-ai.pages.dev/api/audit' : '/api/audit',
   amplifyRegion: '',
   amplifyBackendUrl: '',
   amplifyPublishableKey: '',
