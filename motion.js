@@ -96,7 +96,7 @@
   window.CITEPILOT_LOGOS = LOGOS;
 
   /* 1. Seamless Sideways Official Brand & Personal AI Agent Marquee */
-  const rowKeys = ['openai', 'claude', 'perplexity', 'gemini', 'muse', 'dots', 'grok', 'google', 'instinct', 'hark', 'apple'];
+  const rowKeys = ['openai', 'claude', 'perplexity', 'gemini', 'muse', 'dots', 'grok', 'google', 'instinct', 'hark'];
   const buildLogoRow = () => rowKeys.map((k) => {
     const l = LOGOS[k];
     return '<span class="official-brand-item" style="--brand-hue:' + l.hue + ';">' + l.svg + '<span>' + l.name + '</span></span>';
