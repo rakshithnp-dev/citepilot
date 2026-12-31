@@ -1,11 +1,8 @@
 /* =====================================================================
-   DODO PAYMENTS CHECKOUT CONFIG — Paste your 2 public Payment Links here
-   (Never paste secret API keys in frontend JavaScript!)
+   DODO PAYMENTS — SECURE SERVER-SIDE CHECKOUT
+   The Dodo API key lives ONLY in server environment variables
+   (Cloudflare Pages Functions / AWS Lambda) — NEVER in browser code.
    ===================================================================== */
-const CHECKOUT_CORE_MONTHLY = 'https://checkout.dodopayments.com/buy/YOUR-CORE-MONTHLY-ID';
-const CHECKOUT_CORE_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-CORE-YEARLY-ID';
-const CHECKOUT_AGENCY_MONTHLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENCY-MONTHLY-ID';
-const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENCY-YEARLY-ID';
 
 (function () {
   /* ---------- Utilities ---------- */
@@ -16,7 +13,7 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
     el.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
   }
   function copy(text, label = 'Copied to clipboard') {
     if (navigator.clipboard && window.isSecureContext) {
@@ -43,12 +40,12 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
   let billing = 'monthly';
   const PLANS = {
     monthly: {
-      corePrice: '$19', coreTerm: '/month · cancel anytime', coreBtn: 'Start Core — $19/mo', coreUrl: CHECKOUT_CORE_MONTHLY, coreLabel: 'Core ($19/mo)',
-      agencyPrice: '$49', agencyTerm: '/month · commercial license', agencyBtn: 'Start Agency — $49/mo', agencyUrl: CHECKOUT_AGENCY_MONTHLY, agencyLabel: 'Agency ($49/mo)',
+      corePrice: '$19', coreTerm: '/month · cancel anytime', coreBtn: 'Start Core — $19/mo',
+      agencyPrice: '$49', agencyTerm: '/month · commercial license', agencyBtn: 'Start Agency — $49/mo',
     },
     yearly: {
-      corePrice: '$15', coreTerm: '/mo ($180 billed yearly)', coreBtn: 'Start Core — $180/yr', coreUrl: CHECKOUT_CORE_YEARLY, coreLabel: 'Core ($180/yr)',
-      agencyPrice: '$39', agencyTerm: '/mo ($468 billed yearly)', agencyBtn: 'Start Agency — $468/yr', agencyUrl: CHECKOUT_AGENCY_YEARLY, agencyLabel: 'Agency ($468/yr)',
+      corePrice: '$15', coreTerm: '/mo ($180 billed yearly)', coreBtn: 'Start Core — $180/yr',
+      agencyPrice: '$39', agencyTerm: '/mo ($468 billed yearly)', agencyBtn: 'Start Agency — $468/yr',
     },
   };
   function syncBillingUI() {
@@ -56,18 +53,50 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
     const el = (id) => document.getElementById(id);
     if (el('price-core')) el('price-core').textContent = p.corePrice;
     if (el('term-core')) el('term-core').textContent = p.coreTerm;
-    if (el('btn-buy-core')) { el('btn-buy-core').textContent = p.coreBtn; el('btn-buy-core').href = p.coreUrl; }
+    if (el('btn-buy-core')) { el('btn-buy-core').textContent = p.coreBtn; el('btn-buy-core').href = '#pricing'; }
     if (el('price-agency')) el('price-agency').textContent = p.agencyPrice;
     if (el('term-agency')) el('term-agency').textContent = p.agencyTerm;
-    if (el('btn-buy-agency')) { el('btn-buy-agency').textContent = p.agencyBtn; el('btn-buy-agency').href = p.agencyUrl; }
+    if (el('btn-buy-agency')) { el('btn-buy-agency').textContent = p.agencyBtn; el('btn-buy-agency').href = '#pricing'; }
+  }
+  async function startDodoCheckout(plan, btn) {
+    const endpoint = (window.CITEPILOT_CONFIG && window.CITEPILOT_CONFIG.checkoutApiUrl) || '/api/checkout';
+    const prevText = btn.textContent;
+    btn.dataset.busy = '1';
+    btn.setAttribute('aria-busy', 'true');
+    btn.style.pointerEvents = 'none';
+    btn.style.opacity = '0.72';
+    btn.textContent = 'Opening secure checkout…';
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan, cycle: billing }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && typeof data.checkout_url === 'string' && /^https:\/\//i.test(data.checkout_url)) {
+        window.location.href = data.checkout_url;
+        return;
+      }
+      toast(data.error || 'Checkout is finishing setup. Please try again shortly.');
+    } catch {
+      toast('Could not reach checkout right now. Please try again.');
+    } finally {
+      btn.dataset.busy = '';
+      btn.removeAttribute('aria-busy');
+      btn.style.pointerEvents = '';
+      btn.style.opacity = '';
+      btn.textContent = prevText;
+    }
   }
   document.getElementById('btn-buy-core')?.addEventListener('click', (e) => {
-    const p = PLANS[billing];
-    if (p.coreUrl.includes('YOUR-')) { e.preventDefault(); toast(p.coreLabel + ': add your live Dodo Payments subscription link in app.js'); }
+    e.preventDefault();
+    if (e.currentTarget.dataset.busy) return;
+    startDodoCheckout('core', e.currentTarget);
   });
   document.getElementById('btn-buy-agency')?.addEventListener('click', (e) => {
-    const p = PLANS[billing];
-    if (p.agencyUrl.includes('YOUR-')) { e.preventDefault(); toast(p.agencyLabel + ': add your live Dodo Payments subscription link in app.js'); }
+    e.preventDefault();
+    if (e.currentTarget.dataset.busy) return;
+    startDodoCheckout('agency', e.currentTarget);
   });
   document.querySelectorAll('[data-bill]').forEach((btn) => {
     btn.addEventListener('click', () => {
