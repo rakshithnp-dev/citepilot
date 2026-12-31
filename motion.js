@@ -120,10 +120,31 @@
   fillLayerLogos('s3d-logos-1', ['openai', 'perplexity', 'gemini', 'claude']);
   fillLayerLogos('s3d-logos-2', ['meta', 'dots', 'grok', 'google', 'instinct', 'hark']);
 
-  /* 3. Footer infra line (real Cloudflare mark + clean legal links) */
-  const fInfra = document.getElementById('footer-infra');
-  if (fInfra) {
-    fInfra.innerHTML = '<span style="--brand-hue:#F38020;">' + LOGOS.cloudflare.svg + ' Cloudflare Edge</span><span>&middot;</span><span>Dodo Payments</span><span>&middot;</span><a href="terms.html" style="text-decoration:underline;text-underline-offset:3px;">Terms of Service</a><span>&middot;</span><a href="privacy.html" style="text-decoration:underline;text-underline-offset:3px;">Privacy Policy</a>';
+  /* 3. Footer infra badge (official Cloudflare mark) + Free Tool tab deep-linking */
+  const cfMark = document.getElementById('footer-cf-mark');
+  if (cfMark) {
+    cfMark.innerHTML = LOGOS.cloudflare.svg + ' Cloudflare Edge';
+  }
+  const openFreeTool = (tool, scroll) => {
+    const btn = document.querySelector('.tab-btn[data-tool="' + tool + '"]');
+    if (!btn) return;
+    btn.click();
+    if (scroll) {
+      const sec = document.getElementById('tools');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+  document.querySelectorAll('[data-open-tool]').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      const tool = link.dataset.openTool;
+      if (!tool || !document.querySelector('.tab-btn[data-tool="' + tool + '"]')) return;
+      e.preventDefault();
+      openFreeTool(tool, true);
+    });
+  });
+  const initTool = new URLSearchParams(window.location.search).get('tool');
+  if (initTool) {
+    setTimeout(() => openFreeTool(initTool, window.location.hash === '#tools'), 60);
   }
 
   /* 4. Quick-Try 1-Click Live Audit Chips */
