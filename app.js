@@ -456,7 +456,7 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
   // Personal AI Agents matrix + config generator
   const AGENT_ROWS = [
     { key: 'muse', name: 'Meta Muse', maker: 'Meta', token: 'muse-', status: 'Reported', signed: 'Not documented', ip: 'No', control: 'Verified bot rules + plain HTML & Link checkout' },
-    { key: 'dots', name: 'OpenAI Dots', maker: 'OpenAI', token: 'None (Chrome)', status: 'None', signed: 'Signature-Agent: chatgpt.com', ip: 'No', control: 'Cloudflare detection ID 129220581 / Web Bot Auth' },
+    { key: 'dots', name: 'ChatGPT Dots', maker: 'ChatGPT', token: 'None (Chrome)', status: 'None', signed: 'Signature-Agent: chatgpt.com', ip: 'No', control: 'Cloudflare detection ID 129220581 / Web Bot Auth' },
     { key: 'grok', name: 'Grok Bot', maker: 'xAI', token: 'GrokAgent', status: 'Reported', signed: 'Yes (Cloudflare Radar)', ip: 'Account team', control: 'Separate from GrokBot / xAI-SearchBot crawlers' },
     { key: 'google', name: 'Google-Agent', maker: 'Google', token: 'Google-Agent', status: 'Official', signed: 'Not documented', ip: 'Yes (JSON)', control: 'Verify user-triggered-agents.json; ignores robots.txt' },
     { key: 'instinct', name: 'Instinct', maker: 'Spear Street', token: 'None documented', status: 'None', signed: 'None documented', ip: 'No', control: 'Plain HTML, zero browse CAPTCHA & action rate limits' },
@@ -507,7 +507,7 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
       }, null, 2);
     } else {
       lblEl.textContent = 'Cloudflare WAF & Friction Policy';
-      outEl.textContent = `# Personal AI Agent Policy for ${domain}\n# 1) Allow verified OpenAI Dots (ChatGPT Agent) in Cloudflare WAF:\n#    Expression: (cf.bot_management.detection_ids any in {129220581})\n#    Action: Skip managed challenge on /, /pricing, /services, /docs\n#\n# 2) Keep Turnstile / CAPTCHAs OFF browse & pricing pages:\n#    Apply challenges strictly to: /signup, /login, /coupons, /reviews\n#\n# 3) Protect anonymous agents (Instinct, laptop browsers) with rate limits:\n#    - POST /api/lead: 10 req / min / IP\n#    - POST /api/checkout: 5 req / min / session\n#\n# 4) Verify Google-Agent IPs against:\n#    https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json`;
+      outEl.textContent = `# Personal AI Agent Policy for ${domain}\n# 1) Allow verified ChatGPT Dots (ChatGPT Agent) in Cloudflare WAF:\n#    Expression: (cf.bot_management.detection_ids any in {129220581})\n#    Action: Skip managed challenge on /, /pricing, /services, /docs\n#\n# 2) Keep Turnstile / CAPTCHAs OFF browse & pricing pages:\n#    Apply challenges strictly to: /signup, /login, /coupons, /reviews\n#\n# 3) Protect anonymous agents (Instinct, laptop browsers) with rate limits:\n#    - POST /api/lead: 10 req / min / IP\n#    - POST /api/checkout: 5 req / min / session\n#\n# 4) Verify Google-Agent IPs against:\n#    https://developers.google.com/static/crawling/ipranges/user-triggered-agents.json`;
     }
   }
   document.querySelectorAll('[data-apreset]').forEach((btn) => {
