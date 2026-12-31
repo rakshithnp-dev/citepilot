@@ -17,9 +17,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
   <!-- STICKY PURE-WHITE TOPBAR -->
   <header class="topbar">
     <div class="topbar-inner">
@@ -64,7 +65,17 @@
           </div>
         </div>
 
-        <!-- INTERACTIVE FIX PRESCRIPTION -->
+        <!-- KINETIC AI MODELS & PERSONAL AGENTS LOGO STRIP -->
+        <div class="logo-strip-wrap" aria-label="Supported AI search engines and personal AI agents">
+          <div class="logo-strip-label">Audited for AI search engines &amp; late-2026 personal agents</div>
+          <div class="logo-marquee" id="ai-logo-marquee">
+            <div class="logo-track" id="ai-logo-track-a"></div>
+            <div class="logo-track" id="ai-logo-track-b" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE FIX PRESCRIPTION (3D PERSPECTIVE STAGE) -->
+        <div class="rx-shell-stage" style="margin-top:26px;">
         <div class="rx-shell" id="rx-widget">
           <div class="rx-bar">
             <div class="rx-bar-title"><span class="live-dot"></span> Instant Fix Prescription &mdash; Try a sample or paste your own page</div>
@@ -83,6 +94,13 @@
                 <div class="live-url-row">
                   <input class="input" id="rx-live-url" type="url" inputmode="url" placeholder="https://example.com" autocomplete="url" />
                   <button type="button" class="btn btn-primary" id="btn-rx-live-audit">Audit Live URL</button>
+                </div>
+                <div class="quick-try-row">
+                  <span class="quick-try-label">Try live:</span>
+                  <button type="button" class="quick-try-btn" data-quick-url="https://posthog.com">posthog.com</button>
+                  <button type="button" class="quick-try-btn" data-quick-url="https://vercel.com">vercel.com</button>
+                  <button type="button" class="quick-try-btn" data-quick-url="https://stripe.com">stripe.com</button>
+                  <button type="button" class="quick-try-btn" data-quick-url="https://example.com">example.com</button>
                 </div>
                 <div class="live-status" id="rx-live-status" role="status" aria-live="polite"></div>
               </div>
@@ -149,6 +167,7 @@
               </div>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -336,35 +355,91 @@
       </div>
     </section>
 
-    <!-- INSIDE CITEPILOT STUDIO -->
+    <!-- INSIDE CITEPILOT STUDIO + 3D EXPLODED STACK -->
     <section class="band band-subtle" id="demo">
       <div class="container">
         <div class="section-head">
-          <span class="kicker">All-In-One Toolkit &middot; Monthly Updates</span>
-          <h2 class="section-title">Everything inside CitePilot Studio</h2>
-          <p class="section-sub">A real offline dashboard + zero-dependency CLI + copy-paste snippets + fixes you can run for your own site or paying clients.</p>
+          <span class="kicker">How CitePilot Works &middot; 3 Connected Layers</span>
+          <h2 class="section-title">Everything AI search &amp; personal agents check</h2>
+          <p class="section-sub">Click or hover each layer in the 3D stack to inspect what CitePilot audits and fixes across crawlers, structured HTML, and late-2026 personal agents.</p>
         </div>
+
+        <div class="stack3d-grid reveal">
+          <div class="stack3d-stage" id="stack3d-stage">
+            <div class="stack3d-plane">
+              <div class="s3d-layer" data-layer="0" role="button" tabindex="0" aria-label="Layer 1: Crawler and WAF Access">
+                <div class="s3d-head"><span class="s3d-tag">Layer 01 · Access</span><span class="s3d-metric">16 Bots</span></div>
+                <div class="s3d-title">Crawler &amp; WAF Policy</div>
+                <div class="s3d-logos" id="s3d-logos-0"></div>
+              </div>
+              <div class="s3d-layer" data-layer="1" role="button" tabindex="0" aria-label="Layer 2: Plain-HTML Extractability and Schema">
+                <div class="s3d-head"><span class="s3d-tag">Layer 02 · Citations</span><span class="s3d-metric">100-pt Rubric</span></div>
+                <div class="s3d-title">Plain-HTML &amp; JSON-LD</div>
+                <div class="s3d-logos" id="s3d-logos-1"></div>
+              </div>
+              <div class="s3d-layer is-active" data-layer="2" role="button" tabindex="0" aria-label="Layer 3: Personal AI Agent Readiness">
+                <div class="s3d-head"><span class="s3d-tag">Layer 03 · Agents</span><span class="s3d-metric">6 Personal Agents</span></div>
+                <div class="s3d-title">Muse, Dots, Grok Bot &amp; Instinct</div>
+                <div class="s3d-logos" id="s3d-logos-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack3d-info" id="stack3d-info">
+            <button type="button" class="s3d-pick is-active" data-layer-pick="2">
+              <strong>Layer 03 — Personal AI Agent Readiness</strong>
+              <span>Detects browse-page CAPTCHAs, empty JS-only SPA shells, missing form <code>&lt;label&gt;</code>s, plain-HTML pricing, <code>Offer</code> schema, and optional <code>/.well-known/agent-card.json</code>.</span>
+            </button>
+            <button type="button" class="s3d-pick" data-layer-pick="1">
+              <strong>Layer 02 — Plain-HTML Extractability &amp; Schema</strong>
+              <span>Scores answer-first intros, question headings, HTML pricing/comparison tables, concrete numbers, freshness dates, and valid <code>application/ld+json</code> blocks.</span>
+            </button>
+            <button type="button" class="s3d-pick" data-layer-pick="0">
+              <strong>Layer 01 — Crawler, WAF &amp; Verification Access</strong>
+              <span>Checks <code>robots.txt</code> across 16 bots (Googlebot, OAI-SearchBot, Claude-SearchBot, PerplexityBot, xAI-SearchBot, Google-Agent) and gives verified <code>Signature-Agent</code> + Cloudflare WAF rules.</span>
+            </button>
+          </div>
+        </div>
+
         <div class="showcase-grid" style="margin-bottom:28px;">
-          <div class="feat-card"><span class="feat-tag">Dashboard</span><h3>7-Workspace Offline Studio</h3><p>Overview KPIs, 6-pillar bar chart, 13-bot donut, Audit Lab, Before/After sandbox, and saved local history.</p></div>
-          <div class="feat-card"><span class="feat-tag">Fix Engine</span><h3>Before &rarr; After Rewrites + JSON-LD</h3><p>Live-scored transformations (+48 pt avg lift with paired JSON-LD) and ready-to-paste structured data markup.</p></div>
-          <div class="feat-card"><span class="feat-tag">Batch CLI</span><h3>Zero-Dependency Node Auditor</h3><p>Run <code>node cli/citepilot-audit.mjs</code> on any URL list with zero npm installs. Exports JSON, CSV, and HTML reports.</p></div>
-          <div class="feat-card"><span class="feat-tag">Tracking</span><h3>25-Prompt AI Visibility Tracker</h3><p>Baseline buyer prompts across ChatGPT, Perplexity, Gemini, and Google AI Overviews with live SOV % &amp; CSV export.</p></div>
-          <div class="feat-card"><span class="feat-tag">Snippets</span><h3>Next.js, WordPress &amp; Cloudflare</h3><p>Drop-in schema components, WP hooks, Cloudflare header rules, and GA4/GSC AI-referral regex queries.</p></div>
-          <div class="feat-card"><span class="feat-tag">Agency Bundle</span><h3>White-Label PDF + 2 n8n Flows</h3><p>Branded pure-white PDF reports, automated Google Sheets &amp; bot-monitor workflows, and closing scripts.</p></div>
+          <div class="feat-card tilt-card"><span class="feat-tag">Dashboard</span><h3>7-Workspace Offline Studio</h3><p>Overview KPIs, 6-pillar bar chart, 16-crawler check + 6 personal agents, Audit Lab, Before/After sandbox, and history.</p></div>
+          <div class="feat-card tilt-card"><span class="feat-tag">Fix Engine</span><h3>Before &rarr; After Rewrites + JSON-LD</h3><p>Live-scored transformations (+48 pt avg lift with paired JSON-LD) and ready-to-paste structured data markup.</p></div>
+          <div class="feat-card tilt-card"><span class="feat-tag">Batch CLI</span><h3>Zero-Dependency Node Auditor</h3><p>Run <code>node cli/citepilot-audit.mjs</code> on any URL list with zero npm installs. Exports JSON, CSV, and HTML reports.</p></div>
+          <div class="feat-card tilt-card"><span class="feat-tag">Tracking</span><h3>25-Prompt AI Visibility Tracker</h3><p>Baseline buyer prompts across ChatGPT, Perplexity, Gemini, AI Overviews, and personal agents with CSV export.</p></div>
+          <div class="feat-card tilt-card"><span class="feat-tag">Snippets</span><h3>Next.js, WordPress &amp; Cloudflare</h3><p>Drop-in schema components, WP hooks, Cloudflare WAF rules (incl. ChatGPT Agent ID <code>129220581</code>), and GA4 regexes.</p></div>
+          <div class="feat-card tilt-card"><span class="feat-tag">Agency Bundle</span><h3>White-Label PDF + 2 n8n Flows</h3><p>Branded pure-white PDF reports, automated Google Sheets &amp; bot-monitor workflows, and closing scripts.</p></div>
         </div>
         <div style="text-align:center;">
-          <a href="product-demo.html?v=9" class="btn btn-dark btn-lg">Launch Interactive Studio Demo &rarr;</a>
+          <a href="product-demo.html?v=12" class="btn btn-dark btn-lg">Launch Interactive Studio Demo <span class="btn-arrow">&rarr;</span></a>
         </div>
       </div>
     </section>
 
-    <!-- TWO-TIER PRICING + 14-DAY REFUND -->
+    <!-- TWO-TIER PRICING + INTERACTIVE ROI + 14-DAY REFUND -->
     <section class="band" id="pricing">
       <div class="container">
         <div class="section-head">
           <span class="kicker">Simple Monthly Membership</span>
           <h2 class="section-title">Skip $81&ndash;$500/month SaaS dashboards.</h2>
           <p class="section-sub">4&ndash;10&times; cheaper than enterprise GEO dashboards. Cancel anytime &mdash; includes ongoing monthly crawler updates, fresh public benchmarks, and new prompt packs.</p>
+        </div>
+
+        <div class="roi-card reveal" aria-label="Illustrative agency audit value calculator">
+          <div class="roi-sliders">
+            <div>
+              <div class="roi-slider-head"><label for="roi-clients">Client audits / month</label><span id="roi-clients-val">2 clients</span></div>
+              <input type="range" id="roi-clients" class="roi-range" min="1" max="10" value="2" />
+            </div>
+            <div>
+              <div class="roi-slider-head"><label for="roi-price">Fee charged per audit</label><span id="roi-price-val">$497</span></div>
+              <input type="range" id="roi-price" class="roi-range" min="297" max="1500" step="50" value="497" />
+            </div>
+          </div>
+          <div class="roi-output">
+            <small>Illustrative monthly gross</small>
+            <strong id="roi-total">$994</strong>
+            <p id="roi-note">vs. $49/mo Agency license &mdash; 1 audit covers 10 months. Illustrative only; not guaranteed income.</p>
+          </div>
         </div>
 
         <div class="billing-wrap">
@@ -375,7 +450,7 @@
         </div>
         <div class="pricing-grid">
           <!-- CORE $19 -->
-          <div class="price-card featured">
+          <div class="price-card featured tilt-card">
             <span class="pop-tag">Most Popular</span>
             <div class="price-tier">CitePilot Core OS &middot; 27 Files</div>
             <div class="price-row">
@@ -395,7 +470,7 @@
           </div>
 
           <!-- AGENCY $49/mo -->
-          <div class="price-card">
+          <div class="price-card tilt-card">
             <div class="price-tier">Agency &amp; Consultant Bundle &middot; 33 Files</div>
             <div class="price-row">
               <span class="price-big" id="price-agency">$49</span>
@@ -499,13 +574,30 @@
 
   <footer class="footer">
     <div class="footer-inner">
-      <span><strong>CitePilot</strong> &mdash; AI Search &amp; Personal Agent Diagnostic Studio</span>
-      <span>100% browser-side privacy &middot; 14-day refund guarantee &middot; Late-2026 standards</span>
+      <div><strong>CitePilot</strong> &mdash; AI Search &amp; Personal Agent Diagnostic Studio</div>
+      <div class="footer-infra" id="footer-infra">
+        <span>Cloudflare Edge</span>
+        <span>&middot;</span>
+        <span>Dodo Payments MoR</span>
+        <span>&middot;</span>
+        <span>14-day refund guarantee</span>
+      </div>
     </div>
   </footer>
 
+  <!-- Sticky Conversion Dock -->
+  <aside class="sticky-dock" id="sticky-dock" aria-label="Quick actions">
+    <div class="sticky-dock-copy"><strong>CitePilot</strong> &middot; 16 crawlers + 6 personal agents &middot; from $19/mo</div>
+    <div style="display:flex;align-items:center;gap:6px;">
+      <a href="#rx-widget" class="btn btn-sm" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.18);color:#fff;">Audit URL</a>
+      <a href="#pricing" class="btn btn-primary btn-sm">Start &mdash; $19/mo</a>
+      <button type="button" class="sticky-dock-close" id="sticky-dock-close" aria-label="Dismiss">&times;</button>
+    </div>
+  </aside>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="config.js?v=3"></script>
-  <script src="app.js?v=10"></script>
+  <script src="motion.js?v=1"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>

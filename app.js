@@ -404,10 +404,32 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
     ['meta-externalagent', 'train', false], ['CCBot', 'train', false],
   ].map(([tok, cat, allow]) => ({ tok, cat, allow }));
 
+  const LOGO_MAP = window.CITEPILOT_LOGOS || {};
+  const BOT_LOGO_KEY = {
+    Googlebot: 'gemini',
+    'OAI-SearchBot': 'openai',
+    'Claude-SearchBot': 'claude',
+    PerplexityBot: 'perplexity',
+    'xAI-SearchBot': 'grok',
+    'ChatGPT-User': 'openai',
+    'Claude-User': 'claude',
+    'meta-externalfetcher': 'muse',
+    'Google-Agent': 'google',
+    GPTBot: 'openai',
+    ClaudeBot: 'claude',
+    'Google-Extended': 'gemini',
+    'Applebot-Extended': 'apple',
+    'meta-externalagent': 'muse',
+  };
+  const renderLogoBadge = (key, cls = 'agent-logo-sm') => {
+    const l = LOGO_MAP[key];
+    return l ? `<span class="${cls}" style="--brand-hue:${l.hue};" aria-hidden="true">${l.svg}</span>` : '';
+  };
+
   function renderFreeBots() {
     document.getElementById('free-bot-list').innerHTML = BOTS.map((b, i) => `
       <div class="bot-row">
-        <div><code style="font-weight:600;">${b.tok}</code> <span style="font-size:11px;color:var(--ink-3);margin-left:4px;">${b.cat === 'train' ? 'Training' : b.cat === 'fetch' ? 'User Fetch' : 'Search'}</span></div>
+        <div class="agent-name-cell">${renderLogoBadge(BOT_LOGO_KEY[b.tok], 'agent-logo-sm')}<code style="font-weight:600;">${b.tok}</code> <span style="font-size:11px;color:var(--ink-3);margin-left:2px;">${b.cat === 'train' ? 'Training' : b.cat === 'fetch' ? 'User Fetch' : 'Search'}</span></div>
         <button type="button" class="switch ${b.allow ? 'on' : ''}" data-fb="${i}" aria-label="Toggle ${b.tok}"></button>
       </div>
     `).join('');
@@ -433,19 +455,19 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
 
   // Personal AI Agents matrix + config generator
   const AGENT_ROWS = [
-    { name: 'Meta Muse', maker: 'Meta', token: 'muse-', status: 'Reported', signed: 'Not documented', ip: 'No', control: 'Verified bot rules + plain HTML & Link checkout' },
-    { name: 'OpenAI Dots', maker: 'OpenAI', token: 'None (Chrome)', status: 'None', signed: 'Signature-Agent: chatgpt.com', ip: 'No', control: 'Cloudflare detection ID 129220581 / Web Bot Auth' },
-    { name: 'Grok Bot', maker: 'xAI', token: 'GrokAgent', status: 'Reported', signed: 'Yes (Cloudflare Radar)', ip: 'Account team', control: 'Separate from GrokBot / xAI-SearchBot crawlers' },
-    { name: 'Google-Agent', maker: 'Google', token: 'Google-Agent', status: 'Official', signed: 'Not documented', ip: 'Yes (JSON)', control: 'Verify user-triggered-agents.json; ignores robots.txt' },
-    { name: 'Instinct', maker: 'Spear Street', token: 'None documented', status: 'None', signed: 'None documented', ip: 'No', control: 'Plain HTML, zero browse CAPTCHA & action rate limits' },
-    { name: 'Hark Agent', maker: 'Hark Labs', token: 'HarkBot/1.0', status: 'Official', signed: 'Ed25519 Web Bot Auth', ip: 'Yes (JSON)', control: 'Verify RFC 9421 signature or harkbot.json' },
+    { key: 'muse', name: 'Meta Muse', maker: 'Meta', token: 'muse-', status: 'Reported', signed: 'Not documented', ip: 'No', control: 'Verified bot rules + plain HTML & Link checkout' },
+    { key: 'dots', name: 'OpenAI Dots', maker: 'OpenAI', token: 'None (Chrome)', status: 'None', signed: 'Signature-Agent: chatgpt.com', ip: 'No', control: 'Cloudflare detection ID 129220581 / Web Bot Auth' },
+    { key: 'grok', name: 'Grok Bot', maker: 'xAI', token: 'GrokAgent', status: 'Reported', signed: 'Yes (Cloudflare Radar)', ip: 'Account team', control: 'Separate from GrokBot / xAI-SearchBot crawlers' },
+    { key: 'google', name: 'Google-Agent', maker: 'Google', token: 'Google-Agent', status: 'Official', signed: 'Not documented', ip: 'Yes (JSON)', control: 'Verify user-triggered-agents.json; ignores robots.txt' },
+    { key: 'instinct', name: 'Instinct', maker: 'Spear Street', token: 'None documented', status: 'None', signed: 'None documented', ip: 'No', control: 'Plain HTML, zero browse CAPTCHA & action rate limits' },
+    { key: 'hark', name: 'Hark Agent', maker: 'Hark Labs', token: 'HarkBot/1.0', status: 'Official', signed: 'Ed25519 Web Bot Auth', ip: 'Yes (JSON)', control: 'Verify RFC 9421 signature or harkbot.json' },
   ];
   const agTbody = document.getElementById('personal-agents-tbody');
   if (agTbody) {
     agTbody.innerHTML = AGENT_ROWS.map((a) => {
       const bCls = a.status === 'Official' ? 'badge-official' : a.status === 'Reported' ? 'badge-reported' : 'badge-none';
       return `<tr>
-        <td><strong>${esc(a.name)}</strong></td>
+        <td><span class="agent-name-cell">${renderLogoBadge(a.key, 'agent-logo-box')}<strong>${esc(a.name)}</strong></span></td>
         <td>${esc(a.maker)}</td>
         <td><code>${esc(a.token)}</code> <span class="${bCls}">${esc(a.status)}</span></td>
         <td>${esc(a.signed)}</td>
