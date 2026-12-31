@@ -410,7 +410,7 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
     'OAI-SearchBot': 'openai',
     'Claude-SearchBot': 'claude',
     PerplexityBot: 'perplexity',
-    'xAI-SearchBot': 'grok',
+    'xAI-SearchBot': 'xai',
     'ChatGPT-User': 'openai',
     'Claude-User': 'claude',
     'meta-externalfetcher': 'muse',
