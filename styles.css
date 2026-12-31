@@ -682,14 +682,26 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
   transition: width 0.06s linear;
 }
 
-/* Calm Static Official Brand Row (replaces gimmicky marquee) */
+/* Smooth Sideways Official Brand & Personal Agent Marquee */
 .logo-strip-wrap {
   margin-top: 28px;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
-  padding: 18px 16px;
+  padding: 16px 0;
   background: #fafaf7;
+  overflow: hidden;
+  position: relative;
 }
+.logo-strip-wrap::before, .logo-strip-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 68px;
+  z-index: 2;
+  pointer-events: none;
+}
+.logo-strip-wrap::before { left: 0; background: linear-gradient(90deg, #fafaf7 0%, transparent 100%); }
+.logo-strip-wrap::after { right: 0; background: linear-gradient(270deg, #fafaf7 0%, transparent 100%); }
 .logo-strip-label {
   text-align: center;
   font-family: var(--font-mono);
@@ -697,16 +709,17 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--ink-3);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
+  padding: 0 16px;
 }
+.official-marquee { display: flex; width: max-content; animation: cp-official-slide 34s linear infinite; }
+.logo-strip-wrap:hover .official-marquee { animation-play-state: paused; }
 .official-logo-row {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 10px 26px;
-  max-width: 960px;
-  margin: 0 auto;
+  gap: 32px;
+  padding-right: 32px;
 }
 .official-brand-item {
   display: inline-flex;
@@ -720,19 +733,13 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
   transition: color 0.15s ease;
 }
 .official-brand-item svg { width: 16px; height: 16px; flex-shrink: 0; color: #525855; transition: color 0.16s ease; }
+.official-brand-item img.official-raster { width: 16px; height: 16px; object-fit: contain; flex-shrink: 0; opacity: 0.78; transition: opacity 0.16s ease; }
 .official-brand-item:hover { color: var(--ink); }
 .official-brand-item:hover svg { color: var(--brand-hue, var(--ink)); }
-.mono-mark {
-  display: inline-grid;
-  place-items: center;
-  width: 16px;
-  height: 16px;
-  font-family: var(--font-mono);
-  font-size: 9.5px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  line-height: 1;
+.official-brand-item:hover img.official-raster { opacity: 1; }
+@keyframes cp-official-slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
 }
 
 /* Inline AI Logo helper used in tables & bot lists */
@@ -743,14 +750,14 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
   display: inline-grid; place-items: center; flex-shrink: 0;
   color: var(--brand-hue, var(--ink));
 }
-.agent-logo-box svg { width: 15px; height: 15px; }
+.agent-logo-box svg, .agent-logo-box img.official-raster { width: 15px; height: 15px; object-fit: contain; }
 .agent-logo-sm {
   width: 20px; height: 20px; border-radius: 4px;
   background: #ffffff; border: 1px solid var(--border);
   display: inline-grid; place-items: center; flex-shrink: 0;
   color: var(--brand-hue, var(--ink));
 }
-.agent-logo-sm svg { width: 12px; height: 12px; }
+.agent-logo-sm svg, .agent-logo-sm img.official-raster { width: 12px; height: 12px; object-fit: contain; }
 
 /* Hero Quick-Try Live URL Chips */
 .quick-try-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
@@ -789,10 +796,10 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
 }
 .stack3d-stage {
   perspective: 1200px;
-  min-height: 310px;
+  min-height: 360px;
   display: grid;
   place-items: center;
-  padding: 22px 10px;
+  padding: 68px 10px 28px;
 }
 .stack3d-plane {
   position: relative;
@@ -817,17 +824,32 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
   cursor: pointer;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.35s, background 0.25s;
 }
-.s3d-layer[data-layer="0"] { transform: translateZ(0px); }
-.s3d-layer[data-layer="1"] { transform: translateZ(48px); }
-.s3d-layer[data-layer="2"] { transform: translateZ(96px); }
-.s3d-layer.is-active {
+.s3d-layer[data-slot="back"] {
+  z-index: 1;
+  transform: translate3d(28px, 32px, -12px);
+  opacity: 0.9;
+  border-color: var(--border);
+  background: #fafaf7;
+}
+.s3d-layer[data-slot="mid"] {
+  z-index: 2;
+  transform: translate3d(12px, 14px, 42px);
+  opacity: 0.96;
+  border-color: var(--border-strong);
+  background: #ffffff;
+}
+.s3d-layer[data-slot="front"], .s3d-layer.is-active {
+  z-index: 3;
+  transform: translate3d(-4px, -2px, 98px);
+  opacity: 1;
   border-color: var(--emerald);
   background: #f9fefb;
   box-shadow: -18px 28px 46px rgba(4, 120, 87, 0.16);
 }
-.s3d-layer[data-layer="0"].is-active { transform: translateZ(14px) translateX(-16px); }
-.s3d-layer[data-layer="1"].is-active { transform: translateZ(66px) translateX(18px); }
-.s3d-layer[data-layer="2"].is-active { transform: translateZ(124px) translateX(-10px); }
+.s3d-layer[data-slot="back"]:hover { transform: translate3d(28px, 26px, 4px); opacity: 0.98; }
+.s3d-layer[data-slot="mid"]:hover { transform: translate3d(12px, 8px, 56px); opacity: 1; }
+.s3d-layer:focus:not(:focus-visible), .s3d-pick:focus:not(:focus-visible) { outline: none; }
+.s3d-layer:focus-visible, .s3d-pick:focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
 .s3d-head { display: flex; justify-content: space-between; align-items: center; }
 .s3d-tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--emerald); font-weight: 600; }
 .s3d-metric { font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
@@ -945,7 +967,7 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
 
 /* Reduced Motion Respect */
 @media (prefers-reduced-motion: reduce) {
-  .logo-marquee { animation: none; }
+  .official-marquee { animation: none; }
   .reveal { opacity: 1; transform: none; transition: none; }
   .rx-shell, .tilt-card, .s3d-layer, .stack3d-plane { transition: none !important; transform: none !important; }
   .tool-panel.active { animation: none; }

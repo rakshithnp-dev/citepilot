@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
@@ -65,10 +65,13 @@
           </div>
         </div>
 
-        <!-- OFFICIAL AI MODELS & PERSONAL AGENTS LOGO ROW -->
+        <!-- OFFICIAL AI MODELS & PERSONAL AGENTS LOGO MARQUEE -->
         <div class="logo-strip-wrap" aria-label="Supported AI search engines and personal AI agents">
           <div class="logo-strip-label">Audited for official AI search engines &amp; personal agents</div>
-          <div class="official-logo-row" id="official-logo-row"></div>
+          <div class="official-marquee">
+            <div class="official-logo-row" id="official-logo-row"></div>
+            <div class="official-logo-row" id="official-logo-row-b" aria-hidden="true"></div>
+          </div>
         </div>
 
         <!-- INTERACTIVE FIX PRESCRIPTION (3D PERSPECTIVE STAGE) -->
@@ -358,23 +361,23 @@
         <div class="section-head">
           <span class="kicker">How CitePilot Works &middot; 3 Connected Layers</span>
           <h2 class="section-title">Everything AI search &amp; personal agents check</h2>
-          <p class="section-sub">Click or hover each layer in the 3D stack to inspect what CitePilot audits and fixes across crawlers, structured HTML, and late-2026 personal agents.</p>
+          <p class="section-sub">Click any layer card or panel button to bring it to the front and inspect what CitePilot audits and fixes across crawlers, structured HTML, and late-2026 personal agents.</p>
         </div>
 
         <div class="stack3d-grid reveal">
           <div class="stack3d-stage" id="stack3d-stage">
             <div class="stack3d-plane">
-              <div class="s3d-layer" data-layer="0" role="button" tabindex="0" aria-label="Layer 1: Crawler and WAF Access">
+              <div class="s3d-layer" data-layer="0" data-slot="back" role="button" tabindex="0" aria-pressed="false" aria-label="Layer 1: Crawler and WAF Access">
                 <div class="s3d-head"><span class="s3d-tag">Layer 01 · Access</span><span class="s3d-metric">16 Bots</span></div>
                 <div class="s3d-title">Crawler &amp; WAF Policy</div>
                 <div class="s3d-logos" id="s3d-logos-0"></div>
               </div>
-              <div class="s3d-layer" data-layer="1" role="button" tabindex="0" aria-label="Layer 2: Plain-HTML Extractability and Schema">
+              <div class="s3d-layer" data-layer="1" data-slot="mid" role="button" tabindex="0" aria-pressed="false" aria-label="Layer 2: Plain-HTML Extractability and Schema">
                 <div class="s3d-head"><span class="s3d-tag">Layer 02 · Citations</span><span class="s3d-metric">100-pt Rubric</span></div>
                 <div class="s3d-title">Plain-HTML &amp; JSON-LD</div>
                 <div class="s3d-logos" id="s3d-logos-1"></div>
               </div>
-              <div class="s3d-layer is-active" data-layer="2" role="button" tabindex="0" aria-label="Layer 3: Personal AI Agent Readiness">
+              <div class="s3d-layer is-active" data-layer="2" data-slot="front" role="button" tabindex="0" aria-pressed="true" aria-label="Layer 3: Personal AI Agent Readiness">
                 <div class="s3d-head"><span class="s3d-tag">Layer 03 · Agents</span><span class="s3d-metric">6 Personal Agents</span></div>
                 <div class="s3d-title">Muse, Dots, Grok Bot &amp; Instinct</div>
                 <div class="s3d-logos" id="s3d-logos-2"></div>
@@ -383,15 +386,15 @@
           </div>
 
           <div class="stack3d-info" id="stack3d-info">
-            <button type="button" class="s3d-pick is-active" data-layer-pick="2">
+            <button type="button" class="s3d-pick is-active" data-layer-pick="2" aria-pressed="true">
               <strong>Layer 03 — Personal AI Agent Readiness</strong>
               <span>Detects browse-page CAPTCHAs, empty JS-only SPA shells, missing form <code>&lt;label&gt;</code>s, plain-HTML pricing, <code>Offer</code> schema, and optional <code>/.well-known/agent-card.json</code>.</span>
             </button>
-            <button type="button" class="s3d-pick" data-layer-pick="1">
+            <button type="button" class="s3d-pick" data-layer-pick="1" aria-pressed="false">
               <strong>Layer 02 — Plain-HTML Extractability &amp; Schema</strong>
               <span>Scores answer-first intros, question headings, HTML pricing/comparison tables, concrete numbers, freshness dates, and valid <code>application/ld+json</code> blocks.</span>
             </button>
-            <button type="button" class="s3d-pick" data-layer-pick="0">
+            <button type="button" class="s3d-pick" data-layer-pick="0" aria-pressed="false">
               <strong>Layer 01 — Crawler, WAF &amp; Verification Access</strong>
               <span>Checks <code>robots.txt</code> across 16 bots (Googlebot, OAI-SearchBot, Claude-SearchBot, PerplexityBot, xAI-SearchBot, Google-Agent) and gives verified <code>Signature-Agent</code> + Cloudflare WAF rules.</span>
             </button>
@@ -586,7 +589,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="config.js?v=3"></script>
-  <script src="motion.js?v=2"></script>
+  <script src="motion.js?v=3"></script>
   <script src="app.js?v=13"></script>
 </body>
 </html>

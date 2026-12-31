@@ -79,32 +79,33 @@
       hue: '#F38020',
       svg: "<svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"currentColor\" aria-hidden=\"true\"><path d=\"M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727\"/></svg>",
     },
-    /* No official public Simple Icons entry yet — honest typographic monograms */
     instinct: {
       name: 'Instinct',
       sub: 'Spear Street',
       hue: '#111312',
-      svg: '<span class="mono-mark" aria-hidden="true">In</span>',
+      svg: '<img class="official-raster" src="assets/logos/instinct.png" alt="Instinct" />',
     },
     hark: {
       name: 'Hark Agent',
       sub: 'Hark Labs',
       hue: '#111312',
-      svg: '<span class="mono-mark" aria-hidden="true">Hk</span>',
+      svg: '<img class="official-raster" src="assets/logos/hark.png" alt="Hark Agent" />',
     },
   };
 
   window.CITEPILOT_LOGOS = LOGOS;
 
-  /* 1. Calm Static Official Brand Row (replaces gimmicky marquee) */
-  const rowKeys = ['openai', 'claude', 'perplexity', 'gemini', 'meta', 'grok', 'google', 'apple'];
+  /* 1. Seamless Sideways Official Brand & Personal AI Agent Marquee */
+  const rowKeys = ['openai', 'claude', 'perplexity', 'gemini', 'meta', 'dots', 'grok', 'google', 'instinct', 'hark', 'apple'];
+  const buildLogoRow = () => rowKeys.map((k) => {
+    const l = LOGOS[k];
+    return '<span class="official-brand-item" style="--brand-hue:' + l.hue + ';">' + l.svg + '<span>' + l.name + '</span></span>';
+  }).join('');
   const rowEl = document.getElementById('official-logo-row');
-  if (rowEl) {
-    rowEl.innerHTML = rowKeys.map((k) => {
-      const l = LOGOS[k];
-      return '<span class="official-brand-item" style="--brand-hue:' + l.hue + ';">' + l.svg + '<span>' + l.name + '</span></span>';
-    }).join('');
-  }
+  const rowElB = document.getElementById('official-logo-row-b');
+  const rowMarkup = buildLogoRow();
+  if (rowEl) rowEl.innerHTML = rowMarkup;
+  if (rowElB) rowElB.innerHTML = rowMarkup;
 
   /* 2. Populate 3-Layer Stack with real official logos */
   const fillLayerLogos = (id, keys) => {
@@ -136,20 +137,36 @@
     });
   });
 
-  /* 5. Interactive 3-Layer Stack */
-  const setLayer = (idx) => {
-    document.querySelectorAll('.s3d-layer').forEach((el) => el.classList.toggle('is-active', el.dataset.layer === String(idx)));
-    document.querySelectorAll('.s3d-pick').forEach((el) => el.classList.toggle('is-active', el.dataset.layerPick === String(idx)));
+  /* 5. Interactive 3-Layer Stack — click any card or button to bring it to the front */
+  const SLOT_ORDER = {
+    '0': { '0': 'front', '1': 'mid', '2': 'back' },
+    '1': { '1': 'front', '2': 'mid', '0': 'back' },
+    '2': { '2': 'front', '1': 'mid', '0': 'back' },
   };
+  const setLayer = (idx) => {
+    const key = String(idx);
+    const map = SLOT_ORDER[key] || SLOT_ORDER['2'];
+    document.querySelectorAll('.s3d-layer').forEach((el) => {
+      const id = el.dataset.layer;
+      const active = id === key;
+      el.dataset.slot = map[id] || 'back';
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.s3d-pick').forEach((el) => {
+      const active = el.dataset.layerPick === key;
+      el.classList.toggle('is-active', active);
+      el.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  };
+  setLayer('2');
   document.querySelectorAll('.s3d-layer').forEach((el) => {
-    el.addEventListener('mouseenter', () => setLayer(el.dataset.layer));
     el.addEventListener('click', () => setLayer(el.dataset.layer));
     el.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setLayer(el.dataset.layer); }
     });
   });
   document.querySelectorAll('.s3d-pick').forEach((el) => {
-    el.addEventListener('mouseenter', () => setLayer(el.dataset.layerPick));
     el.addEventListener('click', () => setLayer(el.dataset.layerPick));
   });
 
@@ -165,7 +182,7 @@
     document.getElementById('roi-clients-val').textContent = c + ' client' + (c === 1 ? '' : 's');
     document.getElementById('roi-price-val').textContent = '$' + p.toLocaleString();
     document.getElementById('roi-total').textContent = '$' + gross.toLocaleString();
-    document.getElementById('roi-note').textContent = 'vs. 9/mo Agency license — 1 audit covers ' + monthsCovered + ' month' + (monthsCovered === 1 ? '' : 's') + '. Illustrative only; not guaranteed income.';
+    document.getElementById('roi-note').textContent = 'vs. $49/mo Agency license — 1 audit covers ' + monthsCovered + ' month' + (monthsCovered === 1 ? '' : 's') + '. Illustrative only; not guaranteed income.';
   }
   if (roiClients && roiPrice) {
     roiClients.addEventListener('input', updateRoi);
