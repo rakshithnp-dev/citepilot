@@ -419,7 +419,7 @@ const CHECKOUT_AGENCY_YEARLY = 'https://checkout.dodopayments.com/buy/YOUR-AGENC
     ClaudeBot: 'claude',
     'Google-Extended': 'gemini',
     'Applebot-Extended': 'apple',
-    'meta-externalagent': 'muse',
+    'meta-externalagent': 'meta',
   };
   const renderLogoBadge = (key, cls = 'agent-logo-sm') => {
     const l = LOGO_MAP[key];
