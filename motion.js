@@ -113,7 +113,7 @@
   /* Footer infra subtle icon accent */
   const fInfra = document.getElementById('footer-infra');
   if (fInfra) {
-    fInfra.innerHTML = `<span>${LOGOS.cloudflare.svg} Cloudflare Edge</span><span>&middot;</span><span>Dodo Payments MoR</span><span>&middot;</span><span>14-day refund guarantee</span>`;
+    fInfra.innerHTML = `<span>${LOGOS.cloudflare.svg} Cloudflare Edge</span><span>&middot;</span><span>Dodo Payments MoR</span><span>&middot;</span><a href="terms.html" style="text-decoration:underline;text-underline-offset:3px;">Terms of Service</a><span>&middot;</span><a href="privacy.html" style="text-decoration:underline;text-underline-offset:3px;">Privacy Policy</a>`;
   }
 
   /* 2. Quick-Try 1-Click Live Audit Chips */
