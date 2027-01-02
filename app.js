@@ -421,34 +421,45 @@
     });
   });
 
-  // robots.txt tool
+  // robots.txt tool (22 real & reported AI crawler tokens — note Qwen & Kimi publish no standalone token yet)
   const BOTS = [
     ['Googlebot', 'search', true], ['Bingbot', 'search', true],
     ['OAI-SearchBot', 'search', true], ['Claude-SearchBot', 'search', true],
-    ['PerplexityBot', 'search', true], ['xAI-SearchBot', 'search', true],
+    ['PerplexityBot', 'search', true], ['MistralAI-Index', 'search', true],
+    ['xAI-SearchBot', 'search', true],
     ['ChatGPT-User', 'fetch', true], ['Claude-User', 'fetch', true],
+    ['MistralAI-User', 'fetch', true],
     ['meta-externalfetcher', 'fetch', true], ['Google-Agent', 'fetch', true],
     ['GPTBot', 'train', false], ['ClaudeBot', 'train', false],
-    ['Google-Extended', 'train', false], ['Applebot-Extended', 'train', false],
-    ['meta-externalagent', 'train', false], ['CCBot', 'train', false],
+    ['MistralAI-Training', 'train', false], ['cohere-training-data-crawler', 'train', false],
+    ['DeepSeekBot', 'train', false], ['Google-Extended', 'train', false],
+    ['Applebot-Extended', 'train', false], ['meta-externalagent', 'train', false],
+    ['Bytespider', 'train', false], ['CCBot', 'train', false],
   ].map(([tok, cat, allow]) => ({ tok, cat, allow }));
 
   const LOGO_MAP = window.CITEPILOT_LOGOS || {};
   const BOT_LOGO_KEY = {
     Googlebot: 'gemini',
+    Bingbot: 'copilot',
     'OAI-SearchBot': 'openai',
     'Claude-SearchBot': 'claude',
     PerplexityBot: 'perplexity',
+    'MistralAI-Index': 'mistral',
     'xAI-SearchBot': 'xai',
     'ChatGPT-User': 'openai',
     'Claude-User': 'claude',
+    'MistralAI-User': 'mistral',
     'meta-externalfetcher': 'muse',
     'Google-Agent': 'google',
     GPTBot: 'openai',
     ClaudeBot: 'claude',
+    'MistralAI-Training': 'mistral',
+    'cohere-training-data-crawler': 'cohere',
+    DeepSeekBot: 'deepseek',
     'Google-Extended': 'gemini',
     'Applebot-Extended': 'apple',
     'meta-externalagent': 'meta',
+    Bytespider: 'doubao',
   };
   const renderLogoBadge = (key, cls = 'agent-logo-sm') => {
     const l = LOGO_MAP[key];

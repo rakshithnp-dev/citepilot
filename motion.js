@@ -79,6 +79,48 @@
       hue: '#F38020',
       svg: '<img class="official-raster" src="assets/logos/cloudflare-color.svg" alt="Cloudflare" />',
     },
+    deepseek: {
+      name: 'DeepSeek',
+      sub: 'Global LLM',
+      hue: '#4D6BFE',
+      svg: '<img class="official-raster" src="assets/logos/deepseek-color.svg" alt="DeepSeek" />',
+    },
+    qwen: {
+      name: 'Qwen',
+      sub: 'Alibaba',
+      hue: '#615CED',
+      svg: '<img class="official-raster" src="assets/logos/qwen-color.svg" alt="Qwen" />',
+    },
+    copilot: {
+      name: 'Copilot',
+      sub: 'Microsoft',
+      hue: '#0078D4',
+      svg: '<img class="official-raster" src="assets/logos/copilot-color.svg" alt="Microsoft Copilot" />',
+    },
+    mistral: {
+      name: 'Mistral',
+      sub: 'Le Chat',
+      hue: '#FA520F',
+      svg: '<img class="official-raster" src="assets/logos/mistral-color.svg" alt="Mistral" />',
+    },
+    kimi: {
+      name: 'Kimi',
+      sub: 'Moonshot AI',
+      hue: '#111312',
+      svg: '<img class="official-raster" src="assets/logos/kimi-color.svg" alt="Kimi" />',
+    },
+    doubao: {
+      name: 'Doubao',
+      sub: 'ByteDance',
+      hue: '#2563EB',
+      svg: '<img class="official-raster" src="assets/logos/doubao-color.svg" alt="Doubao" />',
+    },
+    cohere: {
+      name: 'Cohere',
+      sub: 'Command',
+      hue: '#39594D',
+      svg: '<img class="official-raster" src="assets/logos/cohere-color.svg" alt="Cohere" />',
+    },
     instinct: {
       name: 'Instinct',
       sub: 'Spear Street',
@@ -95,8 +137,12 @@
 
   window.CITEPILOT_LOGOS = LOGOS;
 
-  /* 1. Seamless Sideways Official Brand & Personal AI Agent Marquee */
-  const rowKeys = ['openai', 'claude', 'perplexity', 'gemini', 'muse', 'dots', 'grok', 'google', 'instinct', 'hark'];
+  /* 1. Seamless Sideways Official Full-Color AI Models & Personal Agents Marquee (17 brands) */
+  const rowKeys = [
+    'openai', 'claude', 'gemini', 'deepseek', 'qwen', 'perplexity', 'copilot',
+    'mistral', 'kimi', 'doubao', 'cohere', 'muse', 'dots', 'grok', 'google',
+    'instinct', 'hark',
+  ];
   const buildLogoRow = () => rowKeys.map((k) => {
     const l = LOGOS[k];
     return '<span class="official-brand-item" style="--brand-hue:' + l.hue + ';">' + l.svg + '<span>' + l.name + '</span></span>';
@@ -107,7 +153,7 @@
   if (rowEl) rowEl.innerHTML = rowMarkup;
   if (rowElB) rowElB.innerHTML = rowMarkup;
 
-  /* 2. Populate 3-Layer Stack with real official logos */
+  /* 2. Populate 3-Layer Stack with real official color logos */
   const fillLayerLogos = (id, keys) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -116,8 +162,8 @@
       return '<span class="agent-logo-box" style="--brand-hue:' + l.hue + ';" title="' + l.name + '">' + l.svg + '</span>';
     }).join('');
   };
-  fillLayerLogos('s3d-logos-0', ['openai', 'claude', 'perplexity', 'gemini', 'xai', 'cloudflare']);
-  fillLayerLogos('s3d-logos-1', ['openai', 'perplexity', 'gemini', 'claude']);
+  fillLayerLogos('s3d-logos-0', ['openai', 'claude', 'perplexity', 'gemini', 'copilot', 'mistral', 'deepseek', 'cohere', 'cloudflare']);
+  fillLayerLogos('s3d-logos-1', ['openai', 'claude', 'gemini', 'deepseek', 'qwen', 'perplexity', 'kimi', 'doubao']);
   fillLayerLogos('s3d-logos-2', ['muse', 'dots', 'grok', 'google', 'instinct', 'hark']);
 
   /* 3. Footer infra badge (official Cloudflare mark) + Free Tool tab deep-linking */

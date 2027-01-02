@@ -1,27 +1,33 @@
 /**
  * CitePilot Shared Live Audit Core (Zero-Dep, Runtime-Agnostic ES Module)
  * Runs identically on Cloudflare Pages Functions, AWS Lambda (Node 22), and local Node 22.
- * Includes strict SSRF protection, 13-bot robots.txt check, /llms.txt check, and
- * our deterministic 5-pillar (100 pt) AEO/GEO scoring rubric.
+ * Includes strict SSRF protection, 22-bot robots.txt check, /llms.txt check, and
+ * our deterministic AEO/GEO + Personal AI Agent Readiness scoring rubric.
  */
 
 export const AI_BOTS = [
-  { token: 'Googlebot', role: 'Search + AI Overviews', recommended: 'Allow' },
+  { token: 'Googlebot', role: 'Google Search + AI Overviews / Gemini', recommended: 'Allow' },
+  { token: 'Bingbot', role: 'Microsoft Copilot & Bing Retrieval', recommended: 'Allow' },
   { token: 'OAI-SearchBot', role: 'ChatGPT Search Citations', recommended: 'Allow' },
-  { token: 'ChatGPT-User', role: 'OpenAI Live User Fetch', recommended: 'Allow' },
+  { token: 'ChatGPT-User', role: 'ChatGPT Live User Fetch', recommended: 'Allow' },
   { token: 'Claude-SearchBot', role: 'Claude Search Citations', recommended: 'Allow' },
   { token: 'Claude-User', role: 'Anthropic Live User Fetch', recommended: 'Allow' },
   { token: 'PerplexityBot', role: 'Perplexity Citations', recommended: 'Allow' },
-  { token: 'xAI-SearchBot', role: 'xAI Search Crawler (separate from Grok Bot)', recommended: 'Info' },
+  { token: 'MistralAI-Index', role: 'Mistral Search Citations (official)', recommended: 'Allow' },
+  { token: 'MistralAI-User', role: 'Mistral Le Chat Live Fetch (official)', recommended: 'Allow' },
+  { token: 'xAI-SearchBot', role: 'xAI / Grok Search Crawler (separate from Grok Bot)', recommended: 'Info' },
   { token: 'meta-externalfetcher', role: 'Meta User-Triggered Fetch (may bypass robots.txt)', recommended: 'Info' },
   { token: 'Google-Agent', role: 'Google User-Triggered Agent (ignores robots.txt)', recommended: 'Info' },
-  { token: 'GPTBot', role: 'OpenAI Training Crawl', recommended: 'Policy' },
+  { token: 'GPTBot', role: 'ChatGPT / Model Training Crawl', recommended: 'Policy' },
   { token: 'ClaudeBot', role: 'Anthropic Training Crawl', recommended: 'Policy' },
+  { token: 'MistralAI-Training', role: 'Mistral AI Training Crawl (official)', recommended: 'Policy' },
+  { token: 'cohere-training-data-crawler', role: 'Cohere Training Crawl (official)', recommended: 'Policy' },
+  { token: 'DeepSeekBot', role: 'DeepSeek Crawler (Reported — no official docs)', recommended: 'Policy' },
   { token: 'Google-Extended', role: 'Gemini Training Token', recommended: 'Policy' },
   { token: 'Applebot-Extended', role: 'Apple Training Token', recommended: 'Policy' },
   { token: 'meta-externalagent', role: 'Meta AI Training Crawler', recommended: 'Policy' },
   { token: 'CCBot', role: 'Common Crawl Dataset', recommended: 'Policy' },
-  { token: 'Bytespider', role: 'ByteDance Crawler', recommended: 'Policy' },
+  { token: 'Bytespider', role: 'ByteDance / Doubao Crawler', recommended: 'Policy' },
 ];
 
 export const PERSONAL_AGENTS = [
@@ -35,8 +41,8 @@ export const PERSONAL_AGENTS = [
     control: 'Cloudflare verified bot / plain HTML + Stripe Link checkout',
   },
   {
-    name: 'OpenAI Dots',
-    maker: 'OpenAI',
+    name: 'ChatGPT Dots',
+    maker: 'ChatGPT',
     token: 'None (standard Chrome)',
     tokenStatus: 'None',
     signed: 'Signature-Agent: "https://chatgpt.com"',

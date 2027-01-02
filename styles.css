@@ -834,7 +834,7 @@ details.faq p { margin-top: 10px; font-size: 13.5px; color: var(--ink-3); line-h
   margin-bottom: 12px;
   padding: 0 16px;
 }
-.official-marquee { display: flex; width: max-content; animation: cp-official-slide 34s linear infinite; }
+.official-marquee { display: flex; width: max-content; animation: cp-official-slide 48s linear infinite; }
 .logo-strip-wrap:hover .official-marquee { animation-play-state: paused; }
 .official-logo-row {
   display: flex;
